@@ -22,7 +22,7 @@ Protocol skills teach agents how to call Orca, Raydium, or Meteora SDKs. Builder
 - Read-only risk engine before signing or execution.
 - Fee-vs-IL and HODL reconciliation guidance, with explicit approximation warnings.
 - Protocol-specific discovery notes, including Raydium locked positions and Meteora bin-band semantics.
-- Dependency-free health scoring script with examples and validation.
+- Dependency-free health scoring and Orca read-only discovery scripts with examples and validation.
 - Commands, specialist agent, safety rule, eval prompts, installer, and judge-friendly README.
 
 ## Bounty Fit
@@ -34,6 +34,7 @@ Protocol skills teach agents how to call Orca, Raydium, or Meteora SDKs. Builder
 - Includes install path and validation scripts.
 - Complements existing protocol skills instead of duplicating them.
 - Includes a Surfpool-backed live eval showing positive skill pickup, negative routing, and token-efficiency improvement after iteration.
+- Adds an Orca JSON-RPC fetcher eval that proves the skill can discover position NFTs and Whirlpool position accounts before normalizing snapshots.
 
 ## Validation
 
@@ -42,7 +43,8 @@ Run:
 ```bash
 python3 scripts/validate_skill.py
 bash -n install.sh
-python3 -m py_compile skill/scripts/position_health.py scripts/validate_skill.py
+python3 -m py_compile skill/scripts/position_health.py skill/scripts/orca_position_fetcher.py scripts/validate_skill.py
+python3 scripts/test_orca_position_fetcher.py
 ```
 
 Expected result:
@@ -57,6 +59,7 @@ Live eval summary:
 - A generic Orca swap prompt did not select the skill.
 - Surfpool `getHealth` returned `ok` in the temp project.
 - After live iteration, the focused Orca eval dropped from 106225 to 57687 input tokens by avoiding an unnecessary helper-script read.
+- A fake JSON-RPC Orca account fixture verified owner token-account discovery, position account lookup, pool parsing, mint decimals, and normalized snapshot output.
 
 ## Suggested Superteam Earn Answer
 

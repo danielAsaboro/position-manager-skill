@@ -24,6 +24,7 @@ REQUIRED_PATHS = [
     "skill/references/report-template.md",
     "skill/references/implementation-checklist.md",
     "skill/scripts/position_health.py",
+    "skill/scripts/orca_position_fetcher.py",
     "commands/analyze-lp-position.md",
     "commands/rebalance-lp-plan.md",
     "commands/monitor-lp-positions.md",
@@ -118,6 +119,18 @@ def check_health_script() -> None:
             fail(f"{rel_path} output missing recommendation or metrics")
 
 
+def check_orca_fetcher_cli() -> None:
+    script = ROOT / "skill/scripts/orca_position_fetcher.py"
+    result = subprocess.run(
+        [sys.executable, str(script), "--help"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    if "Fetch Orca Whirlpool positions" not in result.stdout:
+        fail("orca_position_fetcher.py help text is missing expected description")
+
+
 def main() -> None:
     check_required_paths()
     check_frontmatter()
@@ -125,6 +138,7 @@ def main() -> None:
     check_internal_reference_paths()
     check_evals()
     check_health_script()
+    check_orca_fetcher_cli()
     print("PASS: solana-position-manager skill package is valid")
 
 

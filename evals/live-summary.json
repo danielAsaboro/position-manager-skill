@@ -68,7 +68,24 @@
     "positive_triggering": "pass",
     "negative_routing": "pass",
     "surfpool_probe": "pass",
+    "orca_rpc_fetcher": "pass_with_fake_rpc_fixture",
     "deterministic_helper": "pass",
     "token_efficiency": "improved_after_live_loop"
+  },
+  "fetcher_eval": {
+    "name": "orca-position-fetcher-fake-rpc",
+    "command": "python3 scripts/test_orca_position_fetcher.py",
+    "result": "Owner token account discovery, position_mint memcmp lookup, Whirlpool pool parsing, mint decimals, program-id validation, and normalized snapshot output passed."
+  },
+  "surfpool_fetcher_probe": {
+    "command": "python3 .agents/skills/solana-position-manager/scripts/orca_position_fetcher.py --rpc http://127.0.0.1:8910 --owner 4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi --cluster localnet --check-health --pretty",
+    "result": {
+      "protocol": "orca",
+      "cluster": "localnet",
+      "wallet": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+      "position_count": 0,
+      "rpc_health": "ok",
+      "read_only": true
+    }
   }
 }

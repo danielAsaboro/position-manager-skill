@@ -17,6 +17,7 @@ Existing protocol skills are useful for protocol-specific SDK calls. This skill 
 - `skill/references/report-template.md` - Standard report format
 - `skill/references/implementation-checklist.md` - Bot design, storage, tests, and guardrails
 - `skill/scripts/position_health.py` - Dependency-free health scoring script for normalized snapshots
+- `skill/scripts/orca_position_fetcher.py` - Dependency-free read-only Orca Whirlpool position discovery via JSON-RPC
 - `commands/` - Slash-command prompts for analysis, rebalance planning, and monitoring
 - `agents/clmm-position-manager.md` - Specialist agent role
 - `rules/position-manager-readonly.md` - Safety rule for analysis-before-execution
@@ -60,12 +61,26 @@ Run the bundled health script against a normalized snapshot:
 python3 skill/scripts/position_health.py examples/orca-position-snapshot.json --pretty
 ```
 
+Discover Orca Whirlpool positions from a wallet or position id through read-only JSON-RPC:
+
+```bash
+python3 skill/scripts/orca_position_fetcher.py \
+  --rpc http://127.0.0.1:8910 \
+  --owner <WALLET_ADDRESS> \
+  --cluster localnet \
+  --check-health \
+  --pretty
+```
+
+The fetcher outputs normalized snapshots with range and fee fields. Pooled token amounts are marked incomplete until full tick-array liquidity math is added.
+
 ## Validation
 
 ```bash
 python3 scripts/validate_skill.py
 bash -n install.sh
-python3 -m py_compile skill/scripts/position_health.py scripts/validate_skill.py
+python3 -m py_compile skill/scripts/position_health.py skill/scripts/orca_position_fetcher.py scripts/validate_skill.py
+python3 scripts/test_orca_position_fetcher.py
 ```
 
 The validator checks required files, frontmatter, placeholder text, evals, internal references, and expected health verdicts for all examples.

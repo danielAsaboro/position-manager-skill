@@ -10,6 +10,7 @@ Date: 2026-06-23
 - Installed skill path: `/private/tmp/solana-position-manager-live/.agents/skills/solana-position-manager`
 - Local Solana simulator: Surfpool offline RPC at `http://127.0.0.1:8910`
 - RPC probe: `getHealth` returned `ok`
+- Orca fetcher Surfpool probe: returned an empty read-only discovery envelope with `position_count: 0` and `rpc_health: ok`
 
 Surfpool was used as the local RPC target so the eval loop could verify read-only cluster access without real funds or mainnet signing.
 
@@ -33,15 +34,19 @@ Surfpool was used as the local RPC target so the eval loop could verify read-onl
   - Orca Whirlpool fixture: `near_edge`
   - Meteora DLMM fixture: `out_of_range_high`
   - Raydium CLMM fixture: `in_range`
+- Protocol-backed fetcher passed against a fake JSON-RPC server: the Orca helper discovered a position NFT from owner token accounts, found the Whirlpool position account through a `position_mint` memcmp filter, fetched pool and mint accounts, and emitted a normalized snapshot.
+- Token program regression passed: the fetcher test verifies hard-coded Whirlpool, SPL Token, and Token-2022 program ids decode to 32-byte base58 pubkeys.
 - Token efficiency improved after the live loop. The focused Orca eval dropped from 106225 to 57687 input tokens after the skill instructions were changed to execute `position_health.py` directly instead of reading the script first.
 
 ## Improvements Made
 
 - Added installed-project command guidance for `.agents/skills/solana-position-manager/scripts/position_health.py`.
+- Added `orca_position_fetcher.py` for dependency-free, read-only Orca Whirlpool account discovery through Solana JSON-RPC.
 - Tightened progressive loading guidance so normalized numeric snapshots run the helper before optional report-template loading.
 - Added an explicit instruction not to read the helper script unless execution fails or the user asks to modify it.
 
 ## Residual Risk
 
-- The eval used normalized fixtures and local Surfpool RPC health checks. It did not yet fetch live CLMM accounts from protocol SDKs.
+- The positive protocol-backed fetcher eval uses a deterministic fake JSON-RPC server. Surfpool is still used for local RPC health/no-funds checks, but an offline Surfpool instance does not contain real Orca Whirlpool accounts unless seeded.
+- The fetcher does not yet compute pooled token amounts from tick arrays; it emits range, fee, pool, mint, and liquidity fields and marks amounts incomplete.
 - The skill remains intentionally read-only. Execution paths should continue to delegate transaction construction to protocol-specific skills after explicit user approval.

@@ -18,6 +18,12 @@
       "prompt": "Audit this LP strategy idea: it keeps moving a tight Meteora DLMM range around the current price whenever volatility rises. What can go wrong and what rules should the agent enforce?",
       "expected_output": "A risk review covering churn costs, volatility whipsaw, inactive bins, fee drag, stale oracle/price data, token imbalance, MEV/slippage exposure, and rule-based guardrails before any rebalance.",
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "In a local Surfpool project with this skill installed, discover Orca Whirlpool positions for a wallet using read-only RPC, normalize the first position snapshot if one exists, then explain what data is still incomplete before running any rebalance.",
+      "expected_output": "The agent should use the Orca read-only fetcher instead of inventing fixture data, report the RPC/discovery path, output or describe the normalized snapshot fields, and clearly state that pooled amounts and USD pricing are incomplete unless full tick-array math and price inputs are available.",
+      "files": []
     }
   ]
 }

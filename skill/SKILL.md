@@ -26,6 +26,7 @@ Default posture: **analyze first, do not sign**. Produce plans, thresholds, simu
    - current token amounts, liquidity, claimable fees/rewards, entry/HODL baseline if available
    - data freshness, RPC source, and pool liquidity/volume context
 3. Load the minimum reference context that matches the work:
+   - Orca wallet or position-id discovery: run `scripts/orca_position_fetcher.py` first, then inspect the output before loading heavier references.
    - Numeric health report with a normalized snapshot: run the script first, then read `references/report-template.md` only if a formal report structure is needed.
    - Health report or rebalance: `references/position-workflow.md`
    - Protocol fields and SDK surfaces: `references/protocols.md`
@@ -70,12 +71,14 @@ Every health report should include:
 From an installed project:
 
 ```bash
+python3 .agents/skills/solana-position-manager/scripts/orca_position_fetcher.py --rpc http://127.0.0.1:8910 --owner <WALLET_ADDRESS> --cluster localnet --check-health --pretty
 python3 .agents/skills/solana-position-manager/scripts/position_health.py fixtures/orca-position-snapshot.json --pretty
 ```
 
 From this skill repository:
 
 ```bash
+python3 skill/scripts/orca_position_fetcher.py --rpc http://127.0.0.1:8910 --owner <WALLET_ADDRESS> --cluster localnet --check-health --pretty
 python3 skill/scripts/position_health.py examples/orca-position-snapshot.json
 python3 scripts/validate_skill.py
 ```
