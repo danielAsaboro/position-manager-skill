@@ -22,6 +22,7 @@ Existing protocol skills are useful for protocol-specific SDK calls. This skill 
 - `rules/position-manager-readonly.md` - Safety rule for analysis-before-execution
 - `examples/` - Orca, Raydium CLMM, and Meteora DLMM sample snapshots
 - `evals/evals.json` - Skill evaluation prompts
+- `EVAL_REPORT.md` and `evals/live-summary.json` - Live Surfpool-backed eval results
 
 ## Install
 
@@ -68,6 +69,8 @@ python3 -m py_compile skill/scripts/position_health.py scripts/validate_skill.py
 ```
 
 The validator checks required files, frontmatter, placeholder text, evals, internal references, and expected health verdicts for all examples.
+
+Live evaluation notes are in `EVAL_REPORT.md`. The focused Orca health-report eval selected the skill, verified Surfpool RPC health, and dropped from 106225 to 57687 input tokens after the progressive-loading guidance was tightened.
 
 ## Safety Posture
 

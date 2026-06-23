@@ -1,0 +1,74 @@
+{
+  "date": "2026-06-23",
+  "environment": {
+    "source_repo": "/Volumes/Development/stbr-skills/position-manager-skill",
+    "temp_project": "/private/tmp/solana-position-manager-live",
+    "baseline_project": "/private/tmp/solana-position-manager-baseline",
+    "installed_skill_path": "/private/tmp/solana-position-manager-live/.agents/skills/solana-position-manager",
+    "surfpool_rpc": "http://127.0.0.1:8910",
+    "surfpool_health": "ok"
+  },
+  "runs": [
+    {
+      "name": "baseline-orca",
+      "skill_selected": false,
+      "input_tokens": 216019,
+      "cached_input_tokens": 126592,
+      "output_tokens": 5079,
+      "web_searches": 10,
+      "result": "Good answer, but less focused on the position-manager operating layer."
+    },
+    {
+      "name": "with-skill-orca",
+      "skill_selected": true,
+      "input_tokens": 184874,
+      "cached_input_tokens": 154752,
+      "output_tokens": 3530,
+      "web_searches": 0,
+      "result": "Correct near-edge recommendation with Surfpool health verification."
+    },
+    {
+      "name": "with-skill-bot",
+      "skill_selected": true,
+      "input_tokens": 121998,
+      "cached_input_tokens": 73600,
+      "output_tokens": 4968,
+      "web_searches": 0,
+      "result": "Produced monitoring design, data contract, alerts, and guardrails."
+    },
+    {
+      "name": "negative-swap",
+      "skill_selected": false,
+      "input_tokens": 229149,
+      "cached_input_tokens": 210432,
+      "output_tokens": 2347,
+      "web_searches": 0,
+      "result": "Correctly did not trigger for a token swap request."
+    },
+    {
+      "name": "with-skill-orca-ignore-user-config-before-optimization",
+      "skill_selected": true,
+      "input_tokens": 106225,
+      "cached_input_tokens": 89984,
+      "output_tokens": 1975,
+      "web_searches": 0,
+      "result": "Correct answer, but the agent read position_health.py before running it."
+    },
+    {
+      "name": "with-skill-orca-ignore-user-config-after-optimization",
+      "skill_selected": true,
+      "input_tokens": 57687,
+      "cached_input_tokens": 36992,
+      "output_tokens": 1662,
+      "web_searches": 0,
+      "result": "Correct answer and no helper-script pre-read."
+    }
+  ],
+  "verdict": {
+    "positive_triggering": "pass",
+    "negative_routing": "pass",
+    "surfpool_probe": "pass",
+    "deterministic_helper": "pass",
+    "token_efficiency": "improved_after_live_loop"
+  }
+}

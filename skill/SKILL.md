@@ -25,13 +25,14 @@ Default posture: **analyze first, do not sign**. Produce plans, thresholds, simu
    - current price and lower/upper range, or current tick/bin and lower/upper ticks/bins
    - current token amounts, liquidity, claimable fees/rewards, entry/HODL baseline if available
    - data freshness, RPC source, and pool liquidity/volume context
-3. Read the reference file that matches the work:
+3. Load the minimum reference context that matches the work:
+   - Numeric health report with a normalized snapshot: run the script first, then read `references/report-template.md` only if a formal report structure is needed.
    - Health report or rebalance: `references/position-workflow.md`
    - Protocol fields and SDK surfaces: `references/protocols.md`
    - Scoring, IL, and thresholds: `references/risk-model.md`
    - Expected report layout: `references/report-template.md`
    - Bot or production build: `references/implementation-checklist.md`
-4. If the user provides numeric snapshot data, run `scripts/position_health.py` to normalize the analysis and use its JSON as evidence.
+4. If the user provides numeric snapshot data, execute `scripts/position_health.py` directly to normalize the analysis and use its JSON as evidence. Do not read the script first unless execution fails or the user asks to modify it.
 5. Return a recommendation with assumptions, missing data, and a verification path.
 
 ## Decision Rules
@@ -65,6 +66,14 @@ Every health report should include:
 - `next_checks`: exact data or simulations needed before signing anything
 
 ## Useful Commands
+
+From an installed project:
+
+```bash
+python3 .agents/skills/solana-position-manager/scripts/position_health.py fixtures/orca-position-snapshot.json --pretty
+```
+
+From this skill repository:
 
 ```bash
 python3 skill/scripts/position_health.py examples/orca-position-snapshot.json

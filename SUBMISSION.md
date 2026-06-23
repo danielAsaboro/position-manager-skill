@@ -33,6 +33,7 @@ Protocol skills teach agents how to call Orca, Raydium, or Meteora SDKs. Builder
 - MIT licensed.
 - Includes install path and validation scripts.
 - Complements existing protocol skills instead of duplicating them.
+- Includes a Surfpool-backed live eval showing positive skill pickup, negative routing, and token-efficiency improvement after iteration.
 
 ## Validation
 
@@ -49,6 +50,13 @@ Expected result:
 ```text
 PASS: solana-position-manager skill package is valid
 ```
+
+Live eval summary:
+
+- LP health and LP monitoring prompts selected `solana-position-manager`.
+- A generic Orca swap prompt did not select the skill.
+- Surfpool `getHealth` returned `ok` in the temp project.
+- After live iteration, the focused Orca eval dropped from 106225 to 57687 input tokens by avoiding an unnecessary helper-script read.
 
 ## Suggested Superteam Earn Answer
 
