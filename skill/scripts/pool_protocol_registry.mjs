@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { exitWithError, unsupportedProtocolError, writeJson } from "./error_utils.mjs";
 
 export const PROTOCOLS = {
   "orca-whirlpools": {
@@ -241,12 +242,15 @@ function main() {
     const protocolIndex = args.indexOf("--protocol");
     const protocolId = protocolIndex >= 0 ? args[protocolIndex + 1] : undefined;
     if (!protocolId || !PROTOCOLS[protocolId]) {
-      usage();
-      process.exit(2);
+      return exitWithError(unsupportedProtocolError(protocolId, Object.keys(PROTOCOLS).sort()), {
+        script: "pool_protocol_registry.mjs",
+        operation: "lookup_protocol",
+        pretty,
+      });
     }
     output = PROTOCOLS[protocolId];
   }
-  console.log(JSON.stringify(output, null, pretty ? 2 : 0));
+  writeJson(output, pretty);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

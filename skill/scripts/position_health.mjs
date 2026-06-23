@@ -1,10 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
-
-function fail(message) {
-  console.error(`error: ${message}`);
-  process.exit(1);
-}
+import { exitWithError, missingInputError, writeJson } from "./error_utils.mjs";
 
 function usage() {
   console.log(`Analyze a normalized Solana LP position snapshot
@@ -179,14 +175,22 @@ function main() {
   const pretty = args.includes("--pretty");
   const snapshotPath = args.find((arg) => !arg.startsWith("--"));
   if (!snapshotPath) {
-    usage();
-    process.exit(2);
+    return exitWithError(missingInputError("snapshot JSON path is required"), {
+      script: "position_health.mjs",
+      operation: "analyze_snapshot",
+      pretty,
+    });
   }
   try {
     const snapshot = JSON.parse(readFileSync(snapshotPath, "utf8"));
-    console.log(JSON.stringify(analyze(snapshot), null, pretty ? 2 : 0));
+    writeJson(analyze(snapshot), pretty);
   } catch (error) {
-    fail(error.message);
+    exitWithError(error, {
+      script: "position_health.mjs",
+      operation: "analyze_snapshot",
+      pretty,
+      details: { snapshot_path: snapshotPath },
+    });
   }
 }
 

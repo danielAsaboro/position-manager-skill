@@ -1,5 +1,14 @@
 #!/usr/bin/env node
 import { createRequire } from "node:module";
+import {
+  dependencyError,
+  errorEnvelope,
+  exitWithError,
+  missingInputError,
+  unsupportedProtocolError,
+  userInputError,
+  writeJson,
+} from "./error_utils.mjs";
 
 const require = createRequire(import.meta.url);
 let web3Module = null;
@@ -86,7 +95,7 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const item = argv[i];
     if (!item.startsWith("--")) {
-      throw new Error(`Unexpected argument: ${item}`);
+      throw userInputError(`Unexpected argument: ${item}`);
     }
     const key = item.slice(2).replaceAll("-", "_");
     const next = argv[i + 1];
@@ -101,7 +110,7 @@ function parseArgs(argv) {
 }
 
 function jsonOut(value, pretty = false) {
-  process.stdout.write(`${JSON.stringify(value, null, pretty ? 2 : 0)}\n`);
+  writeJson(value, pretty);
 }
 
 function usage() {
@@ -115,14 +124,20 @@ function usage() {
 
 async function loadWeb3() {
   if (!web3Module) {
-    web3Module = await import("@solana/web3.js");
+    try {
+      web3Module = await import("@solana/web3.js");
+    } catch (error) {
+      throw dependencyError(error instanceof Error ? error.message : String(error), {
+        package: "@solana/web3.js",
+      });
+    }
   }
   return web3Module;
 }
 
 async function toPublicKey(value, name) {
   if (!value || value === true) {
-    throw new Error(`${name} is required`);
+    throw missingInputError(`${name} is required`, { argument: name });
   }
   const { PublicKey } = await loadWeb3();
   return new PublicKey(value);
@@ -130,7 +145,7 @@ async function toPublicKey(value, name) {
 
 async function makeConnection(args) {
   if (!args.rpc || args.rpc === true) {
-    throw new Error("--rpc is required for SDK fetches");
+    throw missingInputError("--rpc is required for SDK fetches", { argument: "--rpc" });
   }
   const { Connection } = await loadWeb3();
   return new Connection(args.rpc, args.commitment || "confirmed");
@@ -241,7 +256,14 @@ async function selfTest() {
 }
 
 async function loadRaydium(connection, owner, cluster) {
-  const raydiumSdk = await import("@raydium-io/raydium-sdk-v2");
+  let raydiumSdk;
+  try {
+    raydiumSdk = await import("@raydium-io/raydium-sdk-v2");
+  } catch (error) {
+    throw dependencyError(error instanceof Error ? error.message : String(error), {
+      package: "@raydium-io/raydium-sdk-v2",
+    });
+  }
   const raydium = await raydiumSdk.Raydium.load({
     connection,
     owner,
@@ -294,7 +316,14 @@ async function fetchRaydiumCpmm(args) {
 async function fetchMeteoraDlmm(args) {
   const connection = await makeConnection(args);
   const owner = await toPublicKey(args.owner, "--owner");
-  const DLMM = require("@meteora-ag/dlmm");
+  let DLMM;
+  try {
+    DLMM = require("@meteora-ag/dlmm");
+  } catch (error) {
+    throw dependencyError(error instanceof Error ? error.message : String(error), {
+      package: "@meteora-ag/dlmm",
+    });
+  }
 
   if (args.pool && args.pool !== true) {
     const pool = await toPublicKey(args.pool, "--pool");
@@ -331,7 +360,15 @@ async function fetchMeteoraDlmm(args) {
 
 async function fetchMeteoraDammV2(args) {
   const connection = await makeConnection(args);
-  const { CpAmm, CP_AMM_PROGRAM_ID } = await import("@meteora-ag/cp-amm-sdk");
+  let cpAmmSdk;
+  try {
+    cpAmmSdk = await import("@meteora-ag/cp-amm-sdk");
+  } catch (error) {
+    throw dependencyError(error instanceof Error ? error.message : String(error), {
+      package: "@meteora-ag/cp-amm-sdk",
+    });
+  }
+  const { CpAmm, CP_AMM_PROGRAM_ID } = cpAmmSdk;
   const cpAmm = new CpAmm(connection);
   const owner = args.owner && args.owner !== true ? await toPublicKey(args.owner, "--owner") : undefined;
   const pool = args.pool && args.pool !== true ? await toPublicKey(args.pool, "--pool") : undefined;
@@ -406,7 +443,7 @@ async function fetchMeteoraDammV2(args) {
 async function fetchProtocol(args) {
   const protocol = args.protocol;
   if (!ADAPTERS[protocol]) {
-    throw new Error(`Unsupported protocol: ${protocol}`);
+    throw unsupportedProtocolError(protocol, Object.keys(ADAPTERS).sort());
   }
   if (protocol === "raydium-clmm") return fetchRaydiumClmm(args);
   if (protocol === "raydium-cpmm") return fetchRaydiumCpmm(args);
@@ -416,23 +453,36 @@ async function fetchProtocol(args) {
 }
 
 async function main() {
-  const args = parseArgs(process.argv.slice(2));
+  let args;
+  try {
+    args = parseArgs(process.argv.slice(2));
+  } catch (error) {
+    return exitWithError(error, {
+      script: "sdk_position_adapters.mjs",
+      operation: "parse_args",
+      pretty: process.argv.includes("--pretty"),
+    });
+  }
   const pretty = Boolean(args.pretty);
   if (args.help || Object.keys(args).length === 0) return jsonOut(usage(), pretty);
   if (args.list) return jsonOut(listAdapters(), pretty);
   if (args.self_test) return jsonOut(await selfTest(), pretty);
   if (args.protocol) return jsonOut(await fetchProtocol(args), pretty);
-  return jsonOut(usage(), pretty);
+  return exitWithError(missingInputError("expected --list, --self-test, or --protocol <id>"), {
+    script: "sdk_position_adapters.mjs",
+    operation: "parse_args",
+    pretty,
+  });
 }
 
 main().catch((error) => {
-  jsonOut(
-    {
-      ok: false,
-      error: error instanceof Error ? error.message : String(error),
-      read_only: true,
-    },
+  writeJson(
+    errorEnvelope(error, {
+      script: "sdk_position_adapters.mjs",
+      operation: "sdk_fetch",
+      pretty: process.argv.includes("--pretty"),
+    }),
     process.argv.includes("--pretty"),
   );
-  process.exitCode = 1;
+  process.exitCode = error.exitCode || 1;
 });

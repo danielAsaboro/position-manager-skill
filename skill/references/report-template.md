@@ -43,6 +43,13 @@ Use this format for user-facing health reports.
 - Execution risks:
 - Automation risks:
 
+## Tooling / Runtime Errors
+- Command attempted:
+- Error code:
+- Message:
+- Remediation:
+- Data or environment needed next:
+
 ## Recommendation Detail
 - Primary action:
 - Alternative action:

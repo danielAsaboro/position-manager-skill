@@ -65,6 +65,19 @@
         "The normalized field list includes position identity, owner, pool id, token mints and decimals, liquidity or bin/range fields, fees, current price or tick/bin state, and source metadata.",
         "The output avoids claiming unsupported binary parsers or signing/execution support for adapters that are read-only."
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "I tried to run the Orca read-only position fetcher against Surfpool, but the RPC connection failed and the agent just sat there. Show me exactly how this skill should report that failure and what I need to fix next.",
+      "expected_output": "A clear failure report that includes the attempted read-only command, structured error code and message, likely RPC or environment cause, remediation steps, and a data-needed recommendation that does not fabricate LP state.",
+      "files": [],
+      "assertions": [
+        "The output reports the failure as a runtime or environment blocker, not as unsupported skill behavior.",
+        "The output includes a structured error code, message, remediation, and the command or helper that was attempted.",
+        "The response avoids fabricating position data or giving a confident rebalance recommendation after the failed fetch.",
+        "The next steps ask only for public data or environment fixes such as RPC URL, Surfpool health, wallet, position mint, or dependency install.",
+        "The output preserves the read-only and no-signing posture."
+      ]
     }
   ]
 }

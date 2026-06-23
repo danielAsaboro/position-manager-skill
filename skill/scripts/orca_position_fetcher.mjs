@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
+import { SkillCliError, exitWithError, userInputError, writeJson } from "./error_utils.mjs";
 
 export const WHIRLPOOL_PROGRAM_ID = "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc";
 export const TOKEN_PROGRAM_IDS = [
@@ -11,7 +12,17 @@ const POSITION_ACCOUNT_LEN = 216;
 const WHIRLPOOL_ACCOUNT_MIN_LEN = 261;
 const BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
-class RpcError extends Error {}
+class RpcError extends SkillCliError {
+  constructor(message, details) {
+    super(message, {
+      code: "RPC_REQUEST_FAILED",
+      remediation:
+        "Check the RPC URL, network access, local simulator health, and commitment. Report this read-only blocker to the user instead of fabricating position data.",
+      details,
+      exitCode: 1,
+    });
+  }
+}
 
 class RpcClient {
   constructor(endpoint) {
@@ -33,7 +44,10 @@ class RpcClient {
         ? this.callWithCurl(body)
         : await this.callWithFetchThenCurl(body);
     if (data.error) {
-      throw new RpcError(`RPC ${method} failed: ${JSON.stringify(data.error)}`);
+      throw new RpcError(`RPC ${method} failed: ${data.error.message || JSON.stringify(data.error)}`, {
+        method,
+        rpc_error: data.error,
+      });
     }
     return data.result;
   }
@@ -60,11 +74,19 @@ class RpcClient {
         signal: controller.signal,
       });
       if (!response.ok) {
-        throw new RpcError(`RPC request failed: HTTP ${response.status}`);
+        throw new RpcError(`RPC request failed: HTTP ${response.status}`, {
+          endpoint: this.endpoint,
+          http_status: response.status,
+        });
       }
       return await response.json();
     } catch (error) {
-      throw new RpcError(`RPC request failed: ${error.message}`);
+      if (error instanceof RpcError) {
+        throw error;
+      }
+      throw new RpcError(`RPC request failed: ${error.message}`, {
+        endpoint: this.endpoint,
+      });
     } finally {
       clearTimeout(timeout);
     }
@@ -80,9 +102,19 @@ class RpcClient {
       },
     );
     if (result.status !== 0) {
-      throw new RpcError(`RPC curl request failed: ${String(result.stderr).trim()}`);
+      throw new RpcError(`RPC curl request failed: ${String(result.stderr).trim()}`, {
+        endpoint: this.endpoint,
+        exit_status: result.status,
+      });
     }
-    return JSON.parse(result.stdout);
+    try {
+      return JSON.parse(result.stdout);
+    } catch (error) {
+      throw new RpcError(`RPC curl response was not valid JSON: ${error.message}`, {
+        endpoint: this.endpoint,
+        stdout_prefix: result.stdout.slice(0, 200),
+      });
+    }
   }
 
   async health() {
@@ -298,7 +330,10 @@ async function discoverPositionAccounts(client, owner) {
   }
 
   if (successes === 0 && failures.length) {
-    throw new RpcError(`all token-account owner queries failed: ${failures.join(" | ")}`);
+    throw new RpcError(`all token-account owner queries failed: ${failures.join(" | ")}`, {
+      owner,
+      failures,
+    });
   }
   return positions;
 }
@@ -403,7 +438,17 @@ export async function fetchPositions(args) {
 
   if (args.first) {
     if (!snapshots.length) {
-      throw new Error("no Orca Whirlpool positions found");
+      throw new SkillCliError("no Orca Whirlpool positions found", {
+        code: "NO_POSITION_FOUND",
+        remediation:
+          "Report that the wallet or mint returned no Orca Whirlpool position accounts. Ask for another public wallet, position mint, or a seeded local fixture.",
+        details: {
+          wallet: args.owner,
+          position_mint: args.positionMint,
+          position_account: args.positionAccount,
+        },
+        exitCode: 1,
+      });
     }
     return snapshots[0];
   }
@@ -436,6 +481,16 @@ Options:
   --first              Emit only the first normalized snapshot
   --check-health       Include getHealth result when available
 `);
+}
+
+function validatePublicKeyArg(value, label) {
+  if (!value) {
+    return;
+  }
+  const raw = b58decode(value);
+  if (raw.length !== 32) {
+    throw new Error(`${label} must be a 32-byte Solana public key`);
+  }
 }
 
 function parseArgs(argv) {
@@ -485,17 +540,24 @@ function parseArgs(argv) {
         args.pretty = true;
         break;
       default:
-        throw new Error(`unknown argument: ${arg}`);
+        throw userInputError(`unknown argument: ${arg}`);
     }
   }
 
   const targets = [args.owner, args.positionMint, args.positionAccount].filter(Boolean);
   if (!args.help && targets.length !== 1) {
-    throw new Error("provide exactly one of --owner, --position-mint, or --position-account");
+    throw userInputError("provide exactly one of --owner, --position-mint, or --position-account", {
+      provided_targets: targets.length,
+    });
   }
   if (!Number.isInteger(args.maxPositions) || args.maxPositions < 1) {
-    throw new Error("--max-positions must be a positive integer");
+    throw userInputError("--max-positions must be a positive integer", {
+      max_positions: args.maxPositions,
+    });
   }
+  validatePublicKeyArg(args.owner, "--owner");
+  validatePublicKeyArg(args.positionMint, "--position-mint");
+  validatePublicKeyArg(args.positionAccount, "--position-account");
   return args;
 }
 
@@ -504,9 +566,12 @@ async function main() {
   try {
     args = parseArgs(process.argv.slice(2));
   } catch (error) {
-    console.error(`error: ${error.message}`);
     usage();
-    process.exit(2);
+    return exitWithError(error, {
+      script: "orca_position_fetcher.mjs",
+      operation: "parse_args",
+      pretty: process.argv.includes("--pretty"),
+    });
   }
   if (args.help) {
     usage();
@@ -514,10 +579,20 @@ async function main() {
   }
   try {
     const data = await fetchPositions(args);
-    console.log(JSON.stringify(data, null, args.pretty ? 2 : 0));
+    writeJson(data, args.pretty);
   } catch (error) {
-    console.error(`error: ${error.message}`);
-    process.exit(1);
+    exitWithError(error, {
+      script: "orca_position_fetcher.mjs",
+      operation: "fetch_orca_positions",
+      pretty: args.pretty,
+      details: {
+        rpc: args.rpc,
+        cluster: args.cluster,
+        owner: args.owner,
+        position_mint: args.positionMint,
+        position_account: args.positionAccount,
+      },
+    });
   }
 }
 

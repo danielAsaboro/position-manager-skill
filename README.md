@@ -111,6 +111,28 @@ node skill/scripts/sdk_position_adapters.mjs --protocol meteora-dlmm --rpc <RPC_
 node skill/scripts/sdk_position_adapters.mjs --protocol meteora-damm-v2 --rpc <RPC_URL> --owner <WALLET_ADDRESS> --pretty
 ```
 
+## Error Handling
+
+Helper scripts return structured JSON on failure so the agent can tell the user exactly what broke instead of hanging or inventing data:
+
+```json
+{
+  "ok": false,
+  "status": "error",
+  "script": "orca_position_fetcher.mjs",
+  "operation": "fetch_orca_positions",
+  "read_only": true,
+  "error_code": "RPC_REQUEST_FAILED",
+  "message": "RPC request failed: fetch failed",
+  "remediation": "Check the RPC URL, network access, local simulator health, and commitment. Report this read-only blocker to the user instead of fabricating position data.",
+  "details": {
+    "rpc": "http://127.0.0.1:8910"
+  }
+}
+```
+
+Agents should surface the command attempted, `error_code`, message, remediation, and required public data or environment fix. They should not retry indefinitely, request private keys, or produce a confident rebalance recommendation after a failed data fetch.
+
 ## Validation
 
 ```bash

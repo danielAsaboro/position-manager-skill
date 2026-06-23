@@ -37,7 +37,8 @@ Default posture: **analyze first, do not sign**. Produce plans, thresholds, simu
    - Expected report layout: `references/report-template.md`
    - Bot or production build: `references/implementation-checklist.md`
 4. If the user provides numeric snapshot data, execute `scripts/position_health.mjs` directly to normalize the analysis and use its JSON as evidence. Do not read the script first unless execution fails or the user asks to modify it.
-5. Return a recommendation with assumptions, missing data, and a verification path.
+5. If any helper exits nonzero or returns `ok: false`, stop the failing branch and report the structured error to the user. Include the command attempted, `error_code`, message, remediation, and what public data or environment fix is needed next. Do not retry more than once unless you changed a concrete input, and do not invent position data to fill the gap.
+6. Return a recommendation with assumptions, missing data, and a verification path.
 
 ## Decision Rules
 
@@ -57,6 +58,7 @@ Default posture: **analyze first, do not sign**. Produce plans, thresholds, simu
 - Treat automated rebalancing as high risk: require simulation, slippage bounds, cooldowns, max daily moves, spend limits, and human approval thresholds.
 - Use read-only RPC calls for analysis. If execution is requested later, delegate protocol-specific instruction construction to Orca, Raydium, Meteora, or Solana development skills.
 - Be explicit when using approximations. Concentrated liquidity IL cannot be trusted from a generic constant-product formula unless the entry range and token inventory baseline are known.
+- Prefer explicit failure reports over hanging or silent fallback. If RPC, SDK dependencies, malformed snapshots, unsupported protocols, or missing public identifiers block the work, say so with the helper's remediation and keep the output in data-needed mode.
 
 ## Quick Output Contract
 
