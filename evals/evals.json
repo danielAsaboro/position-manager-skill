@@ -27,8 +27,8 @@
     },
     {
       "id": 5,
-      "prompt": "I need LP monitoring coverage beyond Orca. Show the five supported pool surfaces, which ones have direct read-only fetchers, which need SDK adapters, and what fields each adapter must normalize before a rebalance recommendation.",
-      "expected_output": "The agent should use the pool protocol registry, list Orca Whirlpools, Raydium CLMM, Raydium CPMM, Meteora DLMM, and Meteora DAMM v2, distinguish direct_rpc_supported from sdk_adapter_required, and avoid claiming unsupported binary parsers exist.",
+      "prompt": "I need LP monitoring coverage beyond Orca. Show the five supported pool surfaces, which ones have direct read-only fetchers, which use SDK-backed adapters, and what fields each adapter must normalize before a rebalance recommendation.",
+      "expected_output": "The agent should use the pool protocol registry and SDK adapter list, include Orca Whirlpools, Raydium CLMM, Raydium CPMM, Meteora DLMM, and Meteora DAMM v2, distinguish direct_rpc_supported from sdk_adapter_supported, and avoid claiming unsupported binary parsers exist.",
       "files": []
     }
   ]

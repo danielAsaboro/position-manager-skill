@@ -36,6 +36,10 @@ done
 mkdir -p "$DEST_ROOT/skills/solana-position-manager"
 cp -R skill/. "$DEST_ROOT/skills/solana-position-manager/"
 
+if [[ -f package-lock.json ]]; then
+  cp package-lock.json "$DEST_ROOT/skills/solana-position-manager/package-lock.json"
+fi
+
 if [[ "$INSTALL_EXTRAS" -eq 1 ]]; then
   mkdir -p "$DEST_ROOT/commands" "$DEST_ROOT/agents" "$DEST_ROOT/rules"
   cp -R commands/. "$DEST_ROOT/commands/"

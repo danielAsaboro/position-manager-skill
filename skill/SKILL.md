@@ -28,6 +28,7 @@ Default posture: **analyze first, do not sign**. Produce plans, thresholds, simu
 3. Load the minimum reference context that matches the work:
    - Unknown or multi-protocol discovery: run `scripts/pool_protocol_registry.py --list` first to choose the adapter path.
    - Orca wallet or position-id discovery: run `scripts/orca_position_fetcher.py` first, then inspect the output before loading heavier references.
+   - Raydium CLMM/CPMM or Meteora DLMM/DAMM v2 discovery: run `scripts/sdk_position_adapters.mjs --list` or the matching `--protocol` command. If dependencies are missing, tell the user to run `npm install` in the skill directory.
    - If the fetcher fails with an RPC transport error such as `Operation not permitted`, connection refused, timeout, or sandbox denial, do not read the whole script. Report the environment blocker, include the command attempted, and keep the recommendation in data-needed mode.
    - Numeric health report with a normalized snapshot: run the script first, then read `references/report-template.md` only if a formal report structure is needed.
    - Health report or rebalance: `references/position-workflow.md`
@@ -73,16 +74,20 @@ Every health report should include:
 From an installed project:
 
 ```bash
+(cd .agents/skills/solana-position-manager && npm install && npm run sdk:self-test)
 python3 .agents/skills/solana-position-manager/scripts/orca_position_fetcher.py --rpc http://127.0.0.1:8910 --owner <WALLET_ADDRESS> --cluster localnet --check-health --pretty
 python3 .agents/skills/solana-position-manager/scripts/pool_protocol_registry.py --list --pretty
+node .agents/skills/solana-position-manager/scripts/sdk_position_adapters.mjs --protocol meteora-dlmm --rpc http://127.0.0.1:8910 --owner <WALLET_ADDRESS> --pool <POOL_ADDRESS> --pretty
 python3 .agents/skills/solana-position-manager/scripts/position_health.py fixtures/orca-position-snapshot.json --pretty
 ```
 
 From this skill repository:
 
 ```bash
+npm install && npm run sdk:self-test
 python3 skill/scripts/orca_position_fetcher.py --rpc http://127.0.0.1:8910 --owner <WALLET_ADDRESS> --cluster localnet --check-health --pretty
 python3 skill/scripts/pool_protocol_registry.py --list --pretty
+node skill/scripts/sdk_position_adapters.mjs --protocol raydium-clmm --rpc http://127.0.0.1:8910 --owner <WALLET_ADDRESS> --pretty
 python3 skill/scripts/position_health.py examples/orca-position-snapshot.json
 python3 scripts/validate_skill.py
 ```

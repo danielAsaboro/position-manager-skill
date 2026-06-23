@@ -70,12 +70,17 @@
     "surfpool_probe": "pass",
     "orca_rpc_fetcher": "pass_with_fake_rpc_fixture",
     "five_protocol_registry": "pass",
+    "sdk_adapters": "pass_import_and_capability_self_test",
     "deterministic_helper": "pass",
     "token_efficiency": "improved_after_live_loop"
   },
   "protocol_registry_eval": {
     "command": "python3 scripts/test_pool_protocol_registry.py",
-    "result": "Registry exposes Orca Whirlpools, Raydium CLMM, Raydium CPMM, Meteora DLMM, and Meteora DAMM v2, distinguishes direct RPC from SDK-required adapters, and avoids unverified program-id claims."
+    "result": "Registry exposes Orca Whirlpools, Raydium CLMM, Raydium CPMM, Meteora DLMM, and Meteora DAMM v2, distinguishes direct RPC from SDK-backed adapters, and includes the verified Raydium CPMM SDK program id."
+  },
+  "sdk_adapter_eval": {
+    "command": "python3 scripts/test_sdk_adapters.py",
+    "result": "SDK adapter imports Raydium SDK v2, Meteora DLMM, Meteora CP-AMM, and Solana web3, then verifies the required read-only exports for non-Orca protocol fetches."
   },
   "fetcher_eval": {
     "name": "orca-position-fetcher-fake-rpc",

@@ -21,6 +21,7 @@ class ProtocolSpec:
     normalized_snapshot: str
     discovery_status: str
     direct_fetcher: str | None
+    sdk_adapter: str | None
     position_model: str
     sdk_package: str
     sdk_surfaces: list[str]
@@ -40,6 +41,7 @@ PROTOCOLS: dict[str, ProtocolSpec] = {
         normalized_snapshot="supported",
         discovery_status="direct_rpc_supported",
         direct_fetcher="orca_position_fetcher.py",
+        sdk_adapter=None,
         position_model="position NFT mint maps to Whirlpool position account",
         sdk_package="@orca-so/whirlpools",
         sdk_surfaces=[
@@ -75,8 +77,9 @@ PROTOCOLS: dict[str, ProtocolSpec] = {
         program_id_source="Kamino external program dependency table / Raydium CLMM SDK",
         read_only=True,
         normalized_snapshot="supported",
-        discovery_status="sdk_adapter_required",
+        discovery_status="sdk_adapter_supported",
         direct_fetcher=None,
+        sdk_adapter="sdk_position_adapters.mjs",
         position_model="personal position PDA derived from position NFT mint",
         sdk_package="@raydium-io/raydium-sdk-v2",
         sdk_surfaces=[
@@ -100,30 +103,31 @@ PROTOCOLS: dict[str, ProtocolSpec] = {
             "locked status",
         ],
         adapter_limitations=[
-            "binary account parser is not bundled yet; use Raydium SDK for account layout and math",
+            "SDK fetcher returns raw layout fields; health scoring still needs normalized price, amount, and fee fields",
             "locked positions must be identified before recommending exit or rebalance",
         ],
         next_adapter_steps=[
-            "build a TypeScript read-only adapter around raydium-sdk-v2",
-            "normalize locked and unlocked owner positions into the shared snapshot shape",
+            "map locked and unlocked SDK results into complete position_health.py snapshots",
+            "add fee/reward and tick-array amount post-processing for direct health scoring",
         ],
     ),
     "raydium-cpmm": ProtocolSpec(
         id="raydium-cpmm",
         label="Raydium CPMM",
         family="constant_product",
-        program_id=None,
-        program_id_source="Resolve through @raydium-io/raydium-sdk-v2 at adapter runtime; no verified local primary-source constant bundled",
+        program_id="CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C",
+        program_id_source="Raydium SDK v2 CREATE_CPMM_POOL_PROGRAM export",
         read_only=True,
         normalized_snapshot="supported",
-        discovery_status="sdk_adapter_required",
+        discovery_status="sdk_adapter_supported",
         direct_fetcher=None,
+        sdk_adapter="sdk_position_adapters.mjs",
         position_model="LP token balance maps to share of a constant-product pool",
         sdk_package="@raydium-io/raydium-sdk-v2",
         sdk_surfaces=[
             "raydium.cpmm.getRpcPoolInfo",
             "raydium.cpmm.getPoolInfoFromRpc",
-            "raydium.cpmm.getAmmPoolInfo",
+            "raydium.cpmm.fetchCpmmLockBalances",
         ],
         required_fields=[
             "poolId",
@@ -138,11 +142,11 @@ PROTOCOLS: dict[str, ProtocolSpec] = {
         ],
         adapter_limitations=[
             "LP-token share math differs from concentrated ranges; range fields should be marked full-range",
-            "pool id discovery from wallet LP tokens requires SDK or curated pool-index lookup",
+            "owner-wide LP-token-to-pool discovery still needs a pool index or portfolio lookup",
         ],
         next_adapter_steps=[
-            "resolve LP mint balances to CPMM pool ids",
-            "compute pro-rata token A/B amounts from vault balances and LP supply",
+            "map SDK pool data and owner LP balances into complete position_health.py snapshots",
+            "add owner-wide pool-index lookup for CPMM LP token balances",
         ],
     ),
     "meteora-dlmm": ProtocolSpec(
@@ -153,8 +157,9 @@ PROTOCOLS: dict[str, ProtocolSpec] = {
         program_id_source="Meteora program-addresses.md / SDK docs",
         read_only=True,
         normalized_snapshot="supported",
-        discovery_status="sdk_adapter_required",
+        discovery_status="sdk_adapter_supported",
         direct_fetcher=None,
+        sdk_adapter="sdk_position_adapters.mjs",
         position_model="position account over a min/max bin band in an LB pair",
         sdk_package="@meteora-ag/dlmm",
         sdk_surfaces=[
@@ -177,12 +182,12 @@ PROTOCOLS: dict[str, ProtocolSpec] = {
             "reward amounts",
         ],
         adapter_limitations=[
-            "bin-band liquidity is not tick liquidity; normalized price range must preserve bin ids",
+            "SDK fetcher returns bin-band positions; normalized price range must preserve bin ids",
             "per-bin token distribution is needed for accurate pooled amount reporting",
         ],
         next_adapter_steps=[
-            "wrap DLMM.getAllLbPairPositionsByUser for wallet discovery",
-            "include active bin and per-bin liquidity in normalized snapshot metadata",
+            "map active bin, min/max bins, and fee amounts into position_health.py snapshots",
+            "add per-bin token distribution summaries for amount reporting",
         ],
     ),
     "meteora-damm-v2": ProtocolSpec(
@@ -193,8 +198,9 @@ PROTOCOLS: dict[str, ProtocolSpec] = {
         program_id_source="Meteora program-addresses.md / cp-amm-sdk docs",
         read_only=True,
         normalized_snapshot="supported",
-        discovery_status="sdk_adapter_required",
+        discovery_status="sdk_adapter_supported",
         direct_fetcher=None,
+        sdk_adapter="sdk_position_adapters.mjs",
         position_model="position NFT owns liquidity in a CP-AMM pool",
         sdk_package="@meteora-ag/cp-amm-sdk",
         sdk_surfaces=[
@@ -220,8 +226,8 @@ PROTOCOLS: dict[str, ProtocolSpec] = {
             "constant-product position math differs from CLMM edge-buffer semantics",
         ],
         next_adapter_steps=[
-            "wrap cp-amm-sdk pool and position fetches",
-            "normalize lock state, liquidity, fee state, and pro-rata amounts",
+            "map SDK position and pool state into complete position_health.py snapshots",
+            "add lock/vesting and pro-rata amount summaries to health reports",
         ],
     ),
 }
@@ -239,8 +245,8 @@ def list_protocols() -> dict[str, Any]:
         "read_only": True,
         "notes": [
             "Orca has a dependency-free direct RPC adapter.",
-            "The other four protocols expose normalized snapshot contracts and SDK adapter plans.",
-            "Do not fabricate account math when an adapter is marked sdk_adapter_required.",
+            "The other four protocols use the bundled SDK adapter script.",
+            "Do not fabricate account math beyond what the SDK adapter returns.",
         ],
     }
 

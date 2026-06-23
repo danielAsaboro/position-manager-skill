@@ -1,0 +1,23 @@
+{
+  "name": "solana-position-manager-skill",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SDK-backed read-only Solana LP position adapter helpers for the solana-position-manager skill.",
+  "scripts": {
+    "sdk:list": "node scripts/sdk_position_adapters.mjs --list --pretty",
+    "sdk:self-test": "node scripts/sdk_position_adapters.mjs --self-test --pretty"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.32.1",
+    "@meteora-ag/cp-amm-sdk": "^1.4.3",
+    "@meteora-ag/dlmm": "^1.9.10",
+    "@raydium-io/raydium-sdk-v2": "^0.2.53-alpha",
+    "@solana/spl-token": "^0.4.14",
+    "@solana/web3.js": "^1.98.4",
+    "bn.js": "^5.2.3"
+  }
+}

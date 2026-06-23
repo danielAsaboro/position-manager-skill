@@ -52,11 +52,8 @@ def test_registry_lists_five_protocols() -> None:
         assert item["read_only"] is True
         if item["program_id"]:
             assert len(b58decode(item["program_id"])) == 32
-        else:
-            assert item["discovery_status"] == "sdk_adapter_required"
-            assert item["program_id_source"]
         assert item["normalized_snapshot"] == "supported"
-        assert item["discovery_status"] in {"direct_rpc_supported", "sdk_adapter_required"}
+        assert item["discovery_status"] in {"direct_rpc_supported", "sdk_adapter_supported"}
 
 
 def test_orca_entry_delegates_to_existing_fetcher() -> None:
@@ -71,7 +68,8 @@ def test_non_orca_entries_are_honest_about_adapter_status() -> None:
         data = run_registry("--protocol", protocol_id)
         assert data["id"] == protocol_id
         assert data["direct_fetcher"] is None
-        assert data["discovery_status"] == "sdk_adapter_required"
+        assert data["sdk_adapter"] == "sdk_position_adapters.mjs"
+        assert data["discovery_status"] == "sdk_adapter_supported"
         assert data["adapter_limitations"]
         assert data["next_adapter_steps"]
 

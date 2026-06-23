@@ -16,7 +16,10 @@ REQUIRED_PATHS = [
     "SUBMISSION.md",
     "LICENSE",
     "install.sh",
+    "package.json",
+    "package-lock.json",
     "skill/SKILL.md",
+    "skill/package.json",
     "skill/agents/openai.yaml",
     "skill/references/position-workflow.md",
     "skill/references/protocols.md",
@@ -26,6 +29,10 @@ REQUIRED_PATHS = [
     "skill/scripts/position_health.py",
     "skill/scripts/orca_position_fetcher.py",
     "skill/scripts/pool_protocol_registry.py",
+    "skill/scripts/sdk_position_adapters.mjs",
+    "scripts/test_orca_position_fetcher.py",
+    "scripts/test_pool_protocol_registry.py",
+    "scripts/test_sdk_adapters.py",
     "commands/analyze-lp-position.md",
     "commands/rebalance-lp-plan.md",
     "commands/monitor-lp-positions.md",
@@ -74,10 +81,10 @@ def check_frontmatter() -> None:
 
 
 def check_no_placeholders() -> None:
-    checked_exts = {".md", ".py", ".json", ".yaml", ".yml", ".sh"}
+    checked_exts = {".md", ".py", ".json", ".yaml", ".yml", ".sh", ".mjs"}
     offenders: list[str] = []
     for path in ROOT.rglob("*"):
-        if ".git" in path.parts or not path.is_file() or path.suffix not in checked_exts:
+        if ".git" in path.parts or "node_modules" in path.parts or not path.is_file() or path.suffix not in checked_exts:
             continue
         if path.relative_to(ROOT) == Path("scripts/validate_skill.py"):
             continue
@@ -155,6 +162,49 @@ def check_protocol_registry() -> None:
     }
     if ids != expected or data.get("coverage_count") != 5:
         fail(f"protocol registry expected five protocols, got {sorted(ids)}")
+    statuses = {item.get("id"): item.get("discovery_status") for item in data.get("protocols", [])}
+    for protocol_id in expected - {"orca-whirlpools"}:
+        if statuses.get(protocol_id) != "sdk_adapter_supported":
+            fail(f"{protocol_id} should be sdk_adapter_supported")
+
+
+def check_sdk_adapter() -> None:
+    root_package = json.loads((ROOT / "package.json").read_text())
+    skill_package = json.loads((ROOT / "skill/package.json").read_text())
+    required_deps = {
+        "@raydium-io/raydium-sdk-v2",
+        "@meteora-ag/dlmm",
+        "@meteora-ag/cp-amm-sdk",
+        "@solana/web3.js",
+    }
+    for name, package in {"package.json": root_package, "skill/package.json": skill_package}.items():
+        missing = required_deps - set(package.get("dependencies", {}))
+        if missing:
+            fail(f"{name} missing SDK deps: {sorted(missing)}")
+
+    script = ROOT / "skill/scripts/sdk_position_adapters.mjs"
+    result = subprocess.run(
+        ["node", str(script), "--list"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    data = json.loads(result.stdout)
+    ids = {item.get("id") for item in data.get("protocols", [])}
+    expected = {"raydium-clmm", "raydium-cpmm", "meteora-dlmm", "meteora-damm-v2"}
+    if ids != expected:
+        fail(f"sdk adapter expected four protocols, got {sorted(ids)}")
+
+    if (ROOT / "node_modules").exists():
+        result = subprocess.run(
+            ["node", str(script), "--self-test"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        data = json.loads(result.stdout)
+        if data.get("ok") is not True:
+            fail("sdk adapter self-test did not pass")
 
 
 def main() -> None:
@@ -166,6 +216,7 @@ def main() -> None:
     check_health_script()
     check_orca_fetcher_cli()
     check_protocol_registry()
+    check_sdk_adapter()
     print("PASS: solana-position-manager skill package is valid")
 
 

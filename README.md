@@ -19,6 +19,8 @@ Existing protocol skills are useful for protocol-specific SDK calls. This skill 
 - `skill/scripts/position_health.py` - Dependency-free health scoring script for normalized snapshots
 - `skill/scripts/orca_position_fetcher.py` - Dependency-free read-only Orca Whirlpool position discovery via JSON-RPC
 - `skill/scripts/pool_protocol_registry.py` - Five-protocol registry for discovery status, SDK surfaces, and normalized fields
+- `skill/scripts/sdk_position_adapters.mjs` - SDK-backed read-only adapters for Raydium CLMM/CPMM and Meteora DLMM/DAMM v2
+- `package.json` and `package-lock.json` - pinned SDK dependency layer for adapter tests and local execution
 - `commands/` - Slash-command prompts for analysis, rebalance planning, and monitoring
 - `agents/clmm-position-manager.md` - Specialist agent role
 - `rules/position-manager-readonly.md` - Safety rule for analysis-before-execution
@@ -46,7 +48,22 @@ For a custom target:
 ./install.sh --path /path/to/project/.agents
 ```
 
-The installer copies `skill/` into `skills/solana-position-manager` and copies optional commands, agents, and rules unless `--no-extras` is passed.
+The installer copies `skill/` into `skills/solana-position-manager`, copies the lockfile for reproducible SDK installs, and copies optional commands, agents, and rules unless `--no-extras` is passed.
+
+The SDK adapters need Node dependencies. From this repository run:
+
+```bash
+npm install
+npm run sdk:self-test
+```
+
+From an installed skill directory run:
+
+```bash
+cd .agents/skills/solana-position-manager
+npm install
+npm run sdk:self-test
+```
 
 ## Usage
 
@@ -79,16 +96,30 @@ List the five supported protocol surfaces and adapter status:
 
 ```bash
 python3 skill/scripts/pool_protocol_registry.py --list --pretty
+node skill/scripts/sdk_position_adapters.mjs --list --pretty
+node skill/scripts/sdk_position_adapters.mjs --self-test --pretty
+```
+
+Fetch non-Orca positions through installed SDKs:
+
+```bash
+node skill/scripts/sdk_position_adapters.mjs --protocol raydium-clmm --rpc <RPC_URL> --owner <WALLET_ADDRESS> --pretty
+node skill/scripts/sdk_position_adapters.mjs --protocol raydium-cpmm --rpc <RPC_URL> --pool <POOL_ADDRESS> --pretty
+node skill/scripts/sdk_position_adapters.mjs --protocol meteora-dlmm --rpc <RPC_URL> --owner <WALLET_ADDRESS> --pool <POOL_ADDRESS> --pretty
+node skill/scripts/sdk_position_adapters.mjs --protocol meteora-damm-v2 --rpc <RPC_URL> --owner <WALLET_ADDRESS> --pretty
 ```
 
 ## Validation
 
 ```bash
+npm install
+npm run sdk:self-test
 python3 scripts/validate_skill.py
 bash -n install.sh
-python3 -m py_compile skill/scripts/position_health.py skill/scripts/orca_position_fetcher.py skill/scripts/pool_protocol_registry.py scripts/validate_skill.py scripts/test_pool_protocol_registry.py
+python3 -m py_compile skill/scripts/position_health.py skill/scripts/orca_position_fetcher.py skill/scripts/pool_protocol_registry.py scripts/validate_skill.py scripts/test_pool_protocol_registry.py scripts/test_sdk_adapters.py
 python3 scripts/test_orca_position_fetcher.py
 python3 scripts/test_pool_protocol_registry.py
+python3 scripts/test_sdk_adapters.py
 ```
 
 The validator checks required files, frontmatter, placeholder text, evals, internal references, and expected health verdicts for all examples.

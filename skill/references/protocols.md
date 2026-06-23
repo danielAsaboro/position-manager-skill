@@ -8,17 +8,24 @@ Run the bundled registry to choose the discovery path:
 
 ```bash
 python3 skill/scripts/pool_protocol_registry.py --list --pretty
+node skill/scripts/sdk_position_adapters.mjs --list --pretty
 ```
 
 Coverage:
 
 - Orca Whirlpools: direct JSON-RPC helper plus SDK surfaces.
-- Raydium CLMM: normalized snapshot contract, SDK adapter required.
-- Raydium CPMM: normalized full-range constant-product contract, SDK adapter required.
-- Meteora DLMM: normalized bin-band contract, SDK adapter required.
-- Meteora DAMM v2: normalized constant-product position-NFT contract, SDK adapter required.
+- Raydium CLMM: SDK-backed owner position fetch through `@raydium-io/raydium-sdk-v2`.
+- Raydium CPMM: SDK-backed pool fetch through `@raydium-io/raydium-sdk-v2`; owner-wide LP-token-to-pool lookup still needs a pool index.
+- Meteora DLMM: SDK-backed owner/pool position fetch through `@meteora-ag/dlmm`.
+- Meteora DAMM v2: SDK-backed owner/pool/position fetch through `@meteora-ag/cp-amm-sdk`.
 
-Do not fabricate account math for protocols marked `sdk_adapter_required`; report the adapter gap and required fields.
+Do not fabricate account math beyond what the SDK adapter returns. Convert SDK output into the normalized snapshot shape before running health scoring.
+
+Verify SDK imports:
+
+```bash
+npm run sdk:self-test
+```
 
 ## Orca Whirlpools
 
@@ -68,6 +75,12 @@ Use the official `raydium-io/raydium-sdk-V2` and `raydium-io/raydium-sdk-V2-demo
 - `PositionUtils.GetPositionFees(...)`
 - `PositionUtils.GetPositionRewards(...)`
 
+Bundled SDK adapter:
+
+```bash
+node skill/scripts/sdk_position_adapters.mjs --protocol raydium-clmm --rpc <RPC_URL> --owner <WALLET_ADDRESS> --pretty
+```
+
 Decision notes:
 
 - Include locked CLMM positions in discovery. Locked positions may not be immediately executable even if risk says "exit".
@@ -82,7 +95,13 @@ Useful SDK surfaces:
 
 - `raydium.cpmm.getRpcPoolInfo(...)`
 - `raydium.cpmm.getPoolInfoFromRpc(...)`
-- `raydium.cpmm.getAmmPoolInfo(...)`
+- `raydium.cpmm.fetchCpmmLockBalances(...)`
+
+Bundled SDK adapter:
+
+```bash
+node skill/scripts/sdk_position_adapters.mjs --protocol raydium-cpmm --rpc <RPC_URL> --pool <POOL_ADDRESS> --pretty
+```
 
 Decision notes:
 
@@ -104,6 +123,7 @@ Use the Meteora skill or SDK docs for exact code. Position manager needs:
 
 Useful SDK surfaces from the local Meteora skill:
 
+- `DLMM.getAllLbPairPositionsByUser(connection, wallet.publicKey)`
 - `DLMM.create(connection, poolAddress)`
 - `dlmm.getActiveBin()`
 - `dlmm.getPriceOfBinByBinId(binId)`
@@ -112,6 +132,12 @@ Useful SDK surfaces from the local Meteora skill:
 - `dlmm.getPositionsByUserAndLbPair(wallet.publicKey)`
 - `DLMM.getClaimableSwapFee(connection, position.publicKey)`
 - `DLMM.getClaimableLMReward(connection, position.publicKey)`
+
+Bundled SDK adapter:
+
+```bash
+node skill/scripts/sdk_position_adapters.mjs --protocol meteora-dlmm --rpc <RPC_URL> --owner <WALLET_ADDRESS> --pool <POOL_ADDRESS> --pretty
+```
 
 Decision notes:
 
@@ -126,10 +152,19 @@ Meteora DAMM v2 uses a constant-product AMM with position NFTs. Use the local Me
 Useful SDK surfaces:
 
 - `CpAmm.fetchPoolState(poolAddress)`
+- `cpAmm.fetchPositionState(positionAddress)`
+- `cpAmm.getPositionsByUser(wallet.publicKey)`
+- `cpAmm.getUserPositionByPool(poolAddress, wallet.publicKey)`
 - `cpAmm.getDepositQuote(...)`
 - `cpAmm.getWithdrawQuote(...)`
 - `cpAmm.isLockedPosition(positionState)`
 - `cpAmm.claimPositionFee(...)`
+
+Bundled SDK adapter:
+
+```bash
+node skill/scripts/sdk_position_adapters.mjs --protocol meteora-damm-v2 --rpc <RPC_URL> --owner <WALLET_ADDRESS> --pretty
+```
 
 Decision notes:
 
