@@ -25,6 +25,7 @@ REQUIRED_PATHS = [
     "skill/references/implementation-checklist.md",
     "skill/scripts/position_health.py",
     "skill/scripts/orca_position_fetcher.py",
+    "skill/scripts/pool_protocol_registry.py",
     "commands/analyze-lp-position.md",
     "commands/rebalance-lp-plan.md",
     "commands/monitor-lp-positions.md",
@@ -33,13 +34,17 @@ REQUIRED_PATHS = [
     "evals/evals.json",
     "examples/orca-position-snapshot.json",
     "examples/meteora-dlmm-snapshot.json",
+    "examples/meteora-damm-v2-snapshot.json",
     "examples/raydium-clmm-snapshot.json",
+    "examples/raydium-cpmm-snapshot.json",
 ]
 
 EXPECTED_STATUSES = {
     "examples/orca-position-snapshot.json": "near_edge",
     "examples/meteora-dlmm-snapshot.json": "out_of_range_high",
+    "examples/meteora-damm-v2-snapshot.json": "in_range",
     "examples/raydium-clmm-snapshot.json": "in_range",
+    "examples/raydium-cpmm-snapshot.json": "in_range",
 }
 
 
@@ -131,6 +136,27 @@ def check_orca_fetcher_cli() -> None:
         fail("orca_position_fetcher.py help text is missing expected description")
 
 
+def check_protocol_registry() -> None:
+    script = ROOT / "skill/scripts/pool_protocol_registry.py"
+    result = subprocess.run(
+        [sys.executable, str(script), "--list"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    data = json.loads(result.stdout)
+    ids = {item.get("id") for item in data.get("protocols", [])}
+    expected = {
+        "orca-whirlpools",
+        "raydium-clmm",
+        "raydium-cpmm",
+        "meteora-dlmm",
+        "meteora-damm-v2",
+    }
+    if ids != expected or data.get("coverage_count") != 5:
+        fail(f"protocol registry expected five protocols, got {sorted(ids)}")
+
+
 def main() -> None:
     check_required_paths()
     check_frontmatter()
@@ -139,6 +165,7 @@ def main() -> None:
     check_evals()
     check_health_script()
     check_orca_fetcher_cli()
+    check_protocol_registry()
     print("PASS: solana-position-manager skill package is valid")
 
 

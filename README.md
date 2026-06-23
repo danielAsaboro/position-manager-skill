@@ -1,6 +1,6 @@
 # Solana Position Manager Skill
 
-Read-only LP position management skill for Solana concentrated liquidity positions across Orca Whirlpools, Raydium CLMM, and Meteora DLMM/DAMM v2.
+Read-only LP position management skill for five Solana LP surfaces: Orca Whirlpools, Raydium CLMM, Raydium CPMM, Meteora DLMM, and Meteora DAMM v2.
 
 ## Problem
 
@@ -12,16 +12,17 @@ Existing protocol skills are useful for protocol-specific SDK calls. This skill 
 
 - `skill/SKILL.md` - Progressive entry point and routing hub
 - `skill/references/position-workflow.md` - Health report and rebalance workflow
-- `skill/references/protocols.md` - Orca, Raydium CLMM, and Meteora DLMM field map
+- `skill/references/protocols.md` - Five-protocol field map and adapter guidance
 - `skill/references/risk-model.md` - Range, fee, IL, and stale-data scoring guidance
 - `skill/references/report-template.md` - Standard report format
 - `skill/references/implementation-checklist.md` - Bot design, storage, tests, and guardrails
 - `skill/scripts/position_health.py` - Dependency-free health scoring script for normalized snapshots
 - `skill/scripts/orca_position_fetcher.py` - Dependency-free read-only Orca Whirlpool position discovery via JSON-RPC
+- `skill/scripts/pool_protocol_registry.py` - Five-protocol registry for discovery status, SDK surfaces, and normalized fields
 - `commands/` - Slash-command prompts for analysis, rebalance planning, and monitoring
 - `agents/clmm-position-manager.md` - Specialist agent role
 - `rules/position-manager-readonly.md` - Safety rule for analysis-before-execution
-- `examples/` - Orca, Raydium CLMM, and Meteora DLMM sample snapshots
+- `examples/` - Sample snapshots for all five supported LP surfaces
 - `evals/evals.json` - Skill evaluation prompts
 - `EVAL_REPORT.md` and `evals/live-summary.json` - Live Surfpool-backed eval results
 
@@ -52,7 +53,7 @@ The installer copies `skill/` into `skills/solana-position-manager` and copies o
 Ask for tasks like:
 
 - "Analyze this Orca Whirlpool position and tell me whether to hold, compound, or widen."
-- "Design a bot that monitors Raydium CLMM and Meteora DLMM positions across wallets."
+- "Design a bot that monitors Orca, Raydium CLMM/CPMM, and Meteora DLMM/DAMM v2 positions across wallets."
 - "Audit this tight-range DLMM strategy and list the guardrails before I automate it."
 
 Run the bundled health script against a normalized snapshot:
@@ -74,13 +75,20 @@ python3 skill/scripts/orca_position_fetcher.py \
 
 The fetcher outputs normalized snapshots with range and fee fields. Pooled token amounts are marked incomplete until full tick-array liquidity math is added.
 
+List the five supported protocol surfaces and adapter status:
+
+```bash
+python3 skill/scripts/pool_protocol_registry.py --list --pretty
+```
+
 ## Validation
 
 ```bash
 python3 scripts/validate_skill.py
 bash -n install.sh
-python3 -m py_compile skill/scripts/position_health.py skill/scripts/orca_position_fetcher.py scripts/validate_skill.py
+python3 -m py_compile skill/scripts/position_health.py skill/scripts/orca_position_fetcher.py skill/scripts/pool_protocol_registry.py scripts/validate_skill.py scripts/test_pool_protocol_registry.py
 python3 scripts/test_orca_position_fetcher.py
+python3 scripts/test_pool_protocol_registry.py
 ```
 
 The validator checks required files, frontmatter, placeholder text, evals, internal references, and expected health verdicts for all examples.

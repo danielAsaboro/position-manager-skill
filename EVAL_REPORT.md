@@ -36,6 +36,9 @@ Surfpool was used as the local RPC target so the eval loop could verify read-onl
   - Orca Whirlpool fixture: `near_edge`
   - Meteora DLMM fixture: `out_of_range_high`
   - Raydium CLMM fixture: `in_range`
+  - Raydium CPMM fixture: `in_range`
+  - Meteora DAMM v2 fixture: `in_range`
+- Five-protocol registry passed: the skill now reports Orca Whirlpools, Raydium CLMM, Raydium CPMM, Meteora DLMM, and Meteora DAMM v2 with explicit `direct_rpc_supported` versus `sdk_adapter_required` status.
 - Protocol-backed fetcher passed against a fake JSON-RPC server: the Orca helper discovered a position NFT from owner token accounts, found the Whirlpool position account through a `position_mint` memcmp filter, fetched pool and mint accounts, and emitted a normalized snapshot.
 - Token program regression passed: the fetcher test verifies hard-coded Whirlpool, SPL Token, and Token-2022 program ids decode to 32-byte base58 pubkeys.
 - Agent fetcher routing passed: the agent selected the skill and attempted `orca_position_fetcher.py` before any fixture analysis. The nested Codex sandbox blocked localhost RPC with `Operation not permitted`/connection failures, while the outer live probe still reached Surfpool and returned `ok`.
@@ -46,6 +49,8 @@ Surfpool was used as the local RPC target so the eval loop could verify read-onl
 
 - Added installed-project command guidance for `.agents/skills/solana-position-manager/scripts/position_health.py`.
 - Added `orca_position_fetcher.py` for dependency-free, read-only Orca Whirlpool account discovery through Solana JSON-RPC.
+- Added `pool_protocol_registry.py` to route five LP surfaces without pretending unsupported direct parsers exist.
+- Added Raydium CPMM and Meteora DAMM v2 normalized snapshot fixtures.
 - Added a curl transport fallback and clearer RPC error details for environments where Python `urllib` cannot connect to local RPC.
 - Tightened progressive loading guidance so normalized numeric snapshots run the helper before optional report-template loading.
 - Added an explicit instruction not to read the helper script unless execution fails or the user asks to modify it.
@@ -55,4 +60,5 @@ Surfpool was used as the local RPC target so the eval loop could verify read-onl
 
 - The positive protocol-backed fetcher eval uses a deterministic fake JSON-RPC server. Surfpool is still used for local RPC health/no-funds checks, but an offline Surfpool instance does not contain real Orca Whirlpool accounts unless seeded.
 - The fetcher does not yet compute pooled token amounts from tick arrays; it emits range, fee, pool, mint, and liquidity fields and marks amounts incomplete.
+- Four non-Orca surfaces are currently normalized snapshot contracts plus SDK-adapter plans. They should not be represented as direct binary parsers until those adapters are implemented and tested.
 - The skill remains intentionally read-only. Execution paths should continue to delegate transaction construction to protocol-specific skills after explicit user approval.

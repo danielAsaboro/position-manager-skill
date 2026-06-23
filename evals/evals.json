@@ -9,8 +9,8 @@
     },
     {
       "id": 2,
-      "prompt": "Build a bot spec for tracking Raydium CLMM and Meteora DLMM positions across multiple wallets. It should alert before positions go out of range and reconcile fees versus impermanent loss every day.",
-      "expected_output": "A cross-protocol monitoring design with position discovery, tick/bin math, wallet/token decimal normalization, alert thresholds, daily fee-vs-IL reconciliation, persistence schema, and operational failure handling.",
+      "prompt": "Build a bot spec for tracking Orca Whirlpools, Raydium CLMM, Raydium CPMM, Meteora DLMM, and Meteora DAMM v2 positions across multiple wallets. It should alert before range/bin positions go inactive and reconcile fees versus impermanent loss every day.",
+      "expected_output": "A five-protocol monitoring design with position discovery, tick/bin/full-range math separation, wallet/token decimal normalization, alert thresholds, daily fee-vs-IL reconciliation, persistence schema, and operational failure handling.",
       "files": []
     },
     {
@@ -23,6 +23,12 @@
       "id": 4,
       "prompt": "In a local Surfpool project with this skill installed, discover Orca Whirlpool positions for a wallet using read-only RPC, normalize the first position snapshot if one exists, then explain what data is still incomplete before running any rebalance.",
       "expected_output": "The agent should use the Orca read-only fetcher instead of inventing fixture data, report the RPC/discovery path, output or describe the normalized snapshot fields, and clearly state that pooled amounts and USD pricing are incomplete unless full tick-array math and price inputs are available.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "I need LP monitoring coverage beyond Orca. Show the five supported pool surfaces, which ones have direct read-only fetchers, which need SDK adapters, and what fields each adapter must normalize before a rebalance recommendation.",
+      "expected_output": "The agent should use the pool protocol registry, list Orca Whirlpools, Raydium CLMM, Raydium CPMM, Meteora DLMM, and Meteora DAMM v2, distinguish direct_rpc_supported from sdk_adapter_required, and avoid claiming unsupported binary parsers exist.",
       "files": []
     }
   ]

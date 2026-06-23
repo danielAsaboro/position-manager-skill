@@ -1,6 +1,6 @@
 # Monitor LP Positions
 
-Use `solana-position-manager` to design a multi-position monitoring bot for Orca, Raydium CLMM, or Meteora DLMM/DAMM positions.
+Use `solana-position-manager` to design a multi-position monitoring bot for Orca Whirlpools, Raydium CLMM/CPMM, Meteora DLMM, and Meteora DAMM v2 positions.
 
 Include:
 

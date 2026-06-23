@@ -1,6 +1,6 @@
 # Analyze LP Position
 
-Use `solana-position-manager` to produce a read-only health report for one Orca, Raydium CLMM, or Meteora DLMM/DAMM position.
+Use `solana-position-manager` to produce a read-only health report for one Orca Whirlpool, Raydium CLMM/CPMM, Meteora DLMM, or Meteora DAMM v2 position.
 
 Ask for or infer:
 

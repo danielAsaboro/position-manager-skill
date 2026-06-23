@@ -1,13 +1,13 @@
 ---
 name: solana-position-manager
-description: Use when analyzing, monitoring, auditing, or designing bots for Solana concentrated liquidity positions on Orca Whirlpools, Raydium CLMM, or Meteora DLMM/DAMM v2, including LP health reports, out-of-range alerts, fee-vs-impermanent-loss reconciliation, rebalance plans, and read-only risk guardrails before any liquidity transaction.
+description: Use when analyzing, monitoring, auditing, or designing bots for Solana LP positions across Orca Whirlpools, Raydium CLMM/CPMM, Meteora DLMM, or Meteora DAMM v2, including LP health reports, out-of-range alerts, fee-vs-impermanent-loss reconciliation, rebalance plans, and read-only risk guardrails before any liquidity transaction.
 ---
 
 # Solana Position Manager
 
 ## Overview
 
-Use this skill to turn Solana LP position data into a read-only health report, monitoring design, or rebalance plan. It focuses on cross-protocol judgment: range status, fee capture, impermanent loss, price drift, volatility, liquidity depth, and operational guardrails.
+Use this skill to turn Solana LP position data into a read-only health report, monitoring design, or rebalance plan across five pool surfaces: Orca Whirlpools, Raydium CLMM, Raydium CPMM, Meteora DLMM, and Meteora DAMM v2. It focuses on cross-protocol judgment: range status, fee capture, impermanent loss, price drift, volatility, liquidity depth, and operational guardrails.
 
 Default posture: **analyze first, do not sign**. Produce plans, thresholds, simulations, and transaction classes. Only move into executable transaction construction when the user explicitly asks for execution and the relevant protocol skill is loaded.
 
@@ -26,6 +26,7 @@ Default posture: **analyze first, do not sign**. Produce plans, thresholds, simu
    - current token amounts, liquidity, claimable fees/rewards, entry/HODL baseline if available
    - data freshness, RPC source, and pool liquidity/volume context
 3. Load the minimum reference context that matches the work:
+   - Unknown or multi-protocol discovery: run `scripts/pool_protocol_registry.py --list` first to choose the adapter path.
    - Orca wallet or position-id discovery: run `scripts/orca_position_fetcher.py` first, then inspect the output before loading heavier references.
    - If the fetcher fails with an RPC transport error such as `Operation not permitted`, connection refused, timeout, or sandbox denial, do not read the whole script. Report the environment blocker, include the command attempted, and keep the recommendation in data-needed mode.
    - Numeric health report with a normalized snapshot: run the script first, then read `references/report-template.md` only if a formal report structure is needed.
@@ -73,6 +74,7 @@ From an installed project:
 
 ```bash
 python3 .agents/skills/solana-position-manager/scripts/orca_position_fetcher.py --rpc http://127.0.0.1:8910 --owner <WALLET_ADDRESS> --cluster localnet --check-health --pretty
+python3 .agents/skills/solana-position-manager/scripts/pool_protocol_registry.py --list --pretty
 python3 .agents/skills/solana-position-manager/scripts/position_health.py fixtures/orca-position-snapshot.json --pretty
 ```
 
@@ -80,6 +82,7 @@ From this skill repository:
 
 ```bash
 python3 skill/scripts/orca_position_fetcher.py --rpc http://127.0.0.1:8910 --owner <WALLET_ADDRESS> --cluster localnet --check-health --pretty
+python3 skill/scripts/pool_protocol_registry.py --list --pretty
 python3 skill/scripts/position_health.py examples/orca-position-snapshot.json
 python3 scripts/validate_skill.py
 ```

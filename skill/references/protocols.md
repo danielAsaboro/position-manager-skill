@@ -2,6 +2,24 @@
 
 This skill is protocol-neutral at the decision layer. Use protocol SDKs only to fetch or prepare data; keep the report format consistent across protocols.
 
+## Adapter Coverage
+
+Run the bundled registry to choose the discovery path:
+
+```bash
+python3 skill/scripts/pool_protocol_registry.py --list --pretty
+```
+
+Coverage:
+
+- Orca Whirlpools: direct JSON-RPC helper plus SDK surfaces.
+- Raydium CLMM: normalized snapshot contract, SDK adapter required.
+- Raydium CPMM: normalized full-range constant-product contract, SDK adapter required.
+- Meteora DLMM: normalized bin-band contract, SDK adapter required.
+- Meteora DAMM v2: normalized constant-product position-NFT contract, SDK adapter required.
+
+Do not fabricate account math for protocols marked `sdk_adapter_required`; report the adapter gap and required fields.
+
 ## Orca Whirlpools
 
 Use the Orca Whirlpools skill or SDK docs for exact code. Position manager needs these fields:
@@ -56,6 +74,22 @@ Decision notes:
 - The public market-maker demo uses close/create deviation thresholds. Do not copy that as an execution policy without cooldowns, fee checks, and human approval.
 - Validate token account ownership and Token-2022 accounts when discovering position NFTs.
 
+## Raydium CPMM
+
+Raydium CPMM positions are LP-token shares of a constant-product pool, not tick ranges. Use Raydium SDK v2 to resolve LP token balances back to pool ids and vault balances.
+
+Useful SDK surfaces:
+
+- `raydium.cpmm.getRpcPoolInfo(...)`
+- `raydium.cpmm.getPoolInfoFromRpc(...)`
+- `raydium.cpmm.getAmmPoolInfo(...)`
+
+Decision notes:
+
+- Mark the position as full-range/inventory-share, not near-edge CLMM.
+- Compute pooled token amounts pro-rata from LP balance, LP supply, and vault balances.
+- Fee-vs-HODL and inventory drift still matter; tick edge-buffer does not.
+
 ## Meteora DLMM
 
 Use the Meteora skill or SDK docs for exact code. Position manager needs:
@@ -85,13 +119,31 @@ Decision notes:
 - Dynamic fees can make wider ranges competitive during volatility; do not assume tight ranges are always best.
 - Strategy types such as balanced, one-sided, curve, and bid/ask affect inventory risk.
 
+## Meteora DAMM v2
+
+Meteora DAMM v2 uses a constant-product AMM with position NFTs. Use the local Meteora skill or `@meteora-ag/cp-amm-sdk` for exact pool and position fetching.
+
+Useful SDK surfaces:
+
+- `CpAmm.fetchPoolState(poolAddress)`
+- `cpAmm.getDepositQuote(...)`
+- `cpAmm.getWithdrawQuote(...)`
+- `cpAmm.isLockedPosition(positionState)`
+- `cpAmm.claimPositionFee(...)`
+
+Decision notes:
+
+- Treat DAMM v2 as full-range constant-product exposure unless the SDK reports a narrower position model.
+- Preserve lock/vesting state in the report; locked positions cannot be treated as immediately executable exits.
+- Use sqrt price, token vaults, liquidity, and position state to compute pro-rata amounts.
+
 ## Cross-Protocol Normalized Snapshot
 
 Use this shape when designing bots or scripts:
 
 ```json
 {
-  "protocol": "orca|raydium-clmm|meteora-dlmm",
+  "protocol": "orca|raydium-clmm|raydium-cpmm|meteora-dlmm|meteora-damm-v2",
   "cluster": "mainnet-beta",
   "wallet": "optional wallet address",
   "position_id": "position mint or public key",
@@ -106,6 +158,7 @@ Use this shape when designing bots or scripts:
   "fees_token_a": 0.02,
   "fees_token_b": 3.5,
   "hodl_value_usd": 415.0,
-  "snapshot_age_seconds": 18
+  "snapshot_age_seconds": 18,
+  "position_notes": {"range_model": "tick|bin|full_range_constant_product"}
 }
 ```
