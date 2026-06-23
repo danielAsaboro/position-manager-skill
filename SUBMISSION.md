@@ -46,13 +46,14 @@ Run:
 ```bash
 npm install
 npm run sdk:self-test
-python3 scripts/validate_skill.py
+npm run validate
 bash -n install.sh
-python3 -m py_compile skill/scripts/position_health.py skill/scripts/orca_position_fetcher.py skill/scripts/pool_protocol_registry.py scripts/validate_skill.py scripts/test_pool_protocol_registry.py scripts/test_sdk_adapters.py scripts/test_eval_workflow.py scripts/scaffold_eval_workspace.py scripts/aggregate_eval_results.py
-python3 scripts/test_orca_position_fetcher.py
-python3 scripts/test_pool_protocol_registry.py
-python3 scripts/test_sdk_adapters.py
-python3 scripts/test_eval_workflow.py
+node --check skill/scripts/position_health.mjs
+node --check skill/scripts/orca_position_fetcher.mjs
+node --check skill/scripts/pool_protocol_registry.mjs
+node --check scripts/validate_skill.mjs
+npm test
+npm run test:fetcher
 ```
 
 Expected result:

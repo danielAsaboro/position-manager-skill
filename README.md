@@ -16,9 +16,9 @@ Existing protocol skills are useful for protocol-specific SDK calls. This skill 
 - `skill/references/risk-model.md` - Range, fee, IL, and stale-data scoring guidance
 - `skill/references/report-template.md` - Standard report format
 - `skill/references/implementation-checklist.md` - Bot design, storage, tests, and guardrails
-- `skill/scripts/position_health.py` - Dependency-free health scoring script for normalized snapshots
-- `skill/scripts/orca_position_fetcher.py` - Dependency-free read-only Orca Whirlpool position discovery via JSON-RPC
-- `skill/scripts/pool_protocol_registry.py` - Five-protocol registry for discovery status, SDK surfaces, and normalized fields
+- `skill/scripts/position_health.mjs` - Dependency-free health scoring script for normalized snapshots
+- `skill/scripts/orca_position_fetcher.mjs` - Dependency-free read-only Orca Whirlpool position discovery via JSON-RPC
+- `skill/scripts/pool_protocol_registry.mjs` - Five-protocol registry for discovery status, SDK surfaces, and normalized fields
 - `skill/scripts/sdk_position_adapters.mjs` - SDK-backed read-only adapters for Raydium CLMM/CPMM and Meteora DLMM/DAMM v2
 - `package.json` and `package-lock.json` - pinned SDK dependency layer for adapter tests and local execution
 - `commands/` - Slash-command prompts for analysis, rebalance planning, and monitoring
@@ -78,13 +78,13 @@ Ask for tasks like:
 Run the bundled health script against a normalized snapshot:
 
 ```bash
-python3 skill/scripts/position_health.py examples/orca-position-snapshot.json --pretty
+node skill/scripts/position_health.mjs examples/orca-position-snapshot.json --pretty
 ```
 
 Discover Orca Whirlpool positions from a wallet or position id through read-only JSON-RPC:
 
 ```bash
-python3 skill/scripts/orca_position_fetcher.py \
+node skill/scripts/orca_position_fetcher.mjs \
   --rpc http://127.0.0.1:8910 \
   --owner <WALLET_ADDRESS> \
   --cluster localnet \
@@ -97,7 +97,7 @@ The fetcher outputs normalized snapshots with range and fee fields. Pooled token
 List the five supported protocol surfaces and adapter status:
 
 ```bash
-python3 skill/scripts/pool_protocol_registry.py --list --pretty
+node skill/scripts/pool_protocol_registry.mjs --list --pretty
 node skill/scripts/sdk_position_adapters.mjs --list --pretty
 node skill/scripts/sdk_position_adapters.mjs --self-test --pretty
 ```
@@ -116,13 +116,14 @@ node skill/scripts/sdk_position_adapters.mjs --protocol meteora-damm-v2 --rpc <R
 ```bash
 npm install
 npm run sdk:self-test
-python3 scripts/validate_skill.py
+npm run validate
 bash -n install.sh
-python3 -m py_compile skill/scripts/position_health.py skill/scripts/orca_position_fetcher.py skill/scripts/pool_protocol_registry.py scripts/validate_skill.py scripts/test_pool_protocol_registry.py scripts/test_sdk_adapters.py scripts/test_eval_workflow.py scripts/scaffold_eval_workspace.py scripts/aggregate_eval_results.py
-python3 scripts/test_orca_position_fetcher.py
-python3 scripts/test_pool_protocol_registry.py
-python3 scripts/test_sdk_adapters.py
-python3 scripts/test_eval_workflow.py
+node --check skill/scripts/position_health.mjs
+node --check skill/scripts/orca_position_fetcher.mjs
+node --check skill/scripts/pool_protocol_registry.mjs
+node --check scripts/validate_skill.mjs
+npm test
+npm run test:fetcher
 ```
 
 The validator checks required files, frontmatter, placeholder text, eval assertions, trigger queries, internal references, and expected health verdicts for all examples.
@@ -132,12 +133,12 @@ Live evaluation notes are in `EVAL_REPORT.md`. The focused Orca health-report ev
 To scaffold a formal eval iteration:
 
 ```bash
-python3 scripts/scaffold_eval_workspace.py \
+node scripts/scaffold_eval_workspace.mjs \
   --workspace /private/tmp/position-manager-evals \
   --iteration 1 \
   --skill-path skill \
   --copy-skill-snapshot
-python3 scripts/aggregate_eval_results.py \
+node scripts/aggregate_eval_results.mjs \
   --iteration-dir /private/tmp/position-manager-evals/iteration-1 \
   --skill-name solana-position-manager
 ```

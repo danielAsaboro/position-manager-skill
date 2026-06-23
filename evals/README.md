@@ -13,7 +13,7 @@ This folder follows the Agent Skills eval pattern: each test case is run once wi
 Scaffold a clean workspace for an iteration:
 
 ```bash
-python3 scripts/scaffold_eval_workspace.py \
+node scripts/scaffold_eval_workspace.mjs \
   --workspace /private/tmp/position-manager-evals \
   --iteration 1 \
   --skill-path skill \
@@ -34,7 +34,7 @@ After each run, save:
 Aggregate results:
 
 ```bash
-python3 scripts/aggregate_eval_results.py \
+node scripts/aggregate_eval_results.mjs \
   --iteration-dir /private/tmp/position-manager-evals/iteration-1 \
   --skill-name solana-position-manager
 ```

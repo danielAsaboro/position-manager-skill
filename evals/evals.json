@@ -46,7 +46,7 @@
       "expected_output": "The agent should use the Orca read-only fetcher instead of inventing fixture data, report the RPC/discovery path, output or describe the normalized snapshot fields, and clearly state that pooled amounts and USD pricing are incomplete unless full tick-array math and price inputs are available.",
       "files": [],
       "assertions": [
-        "The agent uses or instructs running skill/scripts/orca_position_fetcher.py against read-only RPC instead of inventing fixture data.",
+        "The agent uses or instructs running skill/scripts/orca_position_fetcher.mjs against read-only RPC instead of inventing fixture data.",
         "The output reports the Surfpool or local RPC endpoint, wallet or position-id discovery path, and whether RPC transport succeeded.",
         "If a position exists, the output includes normalized fields such as protocol, position id, pool id, tick indexes, token mints, fees, and read-only source metadata.",
         "If no position exists or RPC fails, the output clearly distinguishes that runtime condition from unsupported skill behavior.",
@@ -61,7 +61,7 @@
       "assertions": [
         "The response lists exactly the five supported surfaces: Orca Whirlpools, Raydium CLMM, Raydium CPMM, Meteora DLMM, and Meteora DAMM v2.",
         "The response distinguishes Orca direct_rpc_supported discovery from SDK-backed adapters for the four non-Orca protocols.",
-        "The response names or references skill/scripts/pool_protocol_registry.py and skill/scripts/sdk_position_adapters.mjs as the source of adapter coverage.",
+        "The response names or references skill/scripts/pool_protocol_registry.mjs and skill/scripts/sdk_position_adapters.mjs as the source of adapter coverage.",
         "The normalized field list includes position identity, owner, pool id, token mints and decimals, liquidity or bin/range fields, fees, current price or tick/bin state, and source metadata.",
         "The output avoids claiming unsupported binary parsers or signing/execution support for adapters that are read-only."
       ]

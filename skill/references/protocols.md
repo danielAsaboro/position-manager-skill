@@ -7,7 +7,7 @@ This skill is protocol-neutral at the decision layer. Use protocol SDKs only to 
 Run the bundled registry to choose the discovery path:
 
 ```bash
-python3 skill/scripts/pool_protocol_registry.py --list --pretty
+node skill/scripts/pool_protocol_registry.mjs --list --pretty
 node skill/scripts/sdk_position_adapters.mjs --list --pretty
 ```
 
@@ -51,7 +51,7 @@ Useful SDK surfaces from the local Orca skill:
 Bundled read-only helper:
 
 ```bash
-python3 skill/scripts/orca_position_fetcher.py --rpc <RPC_URL> --owner <WALLET_ADDRESS> --cluster <CLUSTER> --check-health --pretty
+node skill/scripts/orca_position_fetcher.mjs --rpc <RPC_URL> --owner <WALLET_ADDRESS> --cluster <CLUSTER> --check-health --pretty
 ```
 
 The helper discovers owner token accounts with amount `1`, treats their mints as position NFT candidates, queries Whirlpool position accounts with a `position_mint` memcmp filter, fetches the Whirlpool pool and token mint accounts, then emits normalized snapshots. It intentionally leaves pooled token amounts incomplete until full tick-array liquidity math is available.

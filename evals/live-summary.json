@@ -52,7 +52,7 @@
       "cached_input_tokens": 89984,
       "output_tokens": 1975,
       "web_searches": 0,
-      "result": "Correct answer, but the agent read position_health.py before running it."
+      "result": "Correct answer, but the agent read position_health.mjs before running it."
     },
     {
       "name": "with-skill-orca-ignore-user-config-after-optimization",
@@ -75,20 +75,20 @@
     "token_efficiency": "improved_after_live_loop"
   },
   "protocol_registry_eval": {
-    "command": "python3 scripts/test_pool_protocol_registry.py",
+    "command": "node scripts/test_pool_protocol_registry.mjs",
     "result": "Registry exposes Orca Whirlpools, Raydium CLMM, Raydium CPMM, Meteora DLMM, and Meteora DAMM v2, distinguishes direct RPC from SDK-backed adapters, and includes the verified Raydium CPMM SDK program id."
   },
   "sdk_adapter_eval": {
-    "command": "python3 scripts/test_sdk_adapters.py",
+    "command": "node scripts/test_sdk_adapters.mjs",
     "result": "SDK adapter imports Raydium SDK v2, Meteora DLMM, Meteora CP-AMM, and Solana web3, then verifies the required read-only exports for non-Orca protocol fetches."
   },
   "fetcher_eval": {
     "name": "orca-position-fetcher-fake-rpc",
-    "command": "python3 scripts/test_orca_position_fetcher.py",
+    "command": "node scripts/test_orca_position_fetcher.mjs",
     "result": "Owner token account discovery, position_mint memcmp lookup, Whirlpool pool parsing, mint decimals, program-id validation, and normalized snapshot output passed."
   },
   "surfpool_fetcher_probe": {
-    "command": "python3 .agents/skills/solana-position-manager/scripts/orca_position_fetcher.py --rpc http://127.0.0.1:8910 --owner 4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi --cluster localnet --check-health --pretty",
+    "command": "node .agents/skills/solana-position-manager/scripts/orca_position_fetcher.mjs --rpc http://127.0.0.1:8910 --owner 4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi --cluster localnet --check-health --pretty",
     "result": {
       "protocol": "orca",
       "cluster": "localnet",
@@ -105,6 +105,6 @@
     "cached_input_tokens": 93952,
     "output_tokens": 1564,
     "previous_input_tokens": 147511,
-    "result": "Agent selected solana-position-manager and attempted orca_position_fetcher.py first. Nested Codex sandbox denied localhost RPC connections, so it reported the transport blocker instead of fabricating a snapshot or reading helper scripts."
+    "result": "Agent selected solana-position-manager and attempted orca_position_fetcher.mjs first. Nested Codex sandbox denied localhost RPC connections, so it reported the transport blocker instead of fabricating a snapshot or reading helper scripts."
   }
 }

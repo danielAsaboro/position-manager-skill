@@ -7,7 +7,10 @@
   "scripts": {
     "sdk:list": "node skill/scripts/sdk_position_adapters.mjs --list --pretty",
     "sdk:self-test": "node skill/scripts/sdk_position_adapters.mjs --self-test --pretty",
-    "test:sdk-adapters": "python3 scripts/test_sdk_adapters.py"
+    "validate": "node scripts/validate_skill.mjs",
+    "test": "node scripts/test_node_only_tooling.mjs && node scripts/test_eval_workflow.mjs && node scripts/test_pool_protocol_registry.mjs && node scripts/test_sdk_adapters.mjs",
+    "test:fetcher": "node scripts/test_orca_position_fetcher.mjs",
+    "test:sdk-adapters": "node scripts/test_sdk_adapters.mjs"
   },
   "engines": {
     "node": ">=18"

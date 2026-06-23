@@ -183,7 +183,7 @@ function listAdapters() {
     notes: [
       "These adapters load protocol SDKs and perform read-only RPC/API fetches only.",
       "They do not construct, sign, or send transactions.",
-      "Health scoring still runs through position_health.py after data is normalized.",
+      "Health scoring still runs through position_health.mjs after data is normalized.",
     ],
   };
 }
