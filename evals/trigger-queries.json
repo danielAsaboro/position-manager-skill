@@ -1,0 +1,82 @@
+[
+  {
+    "query": "Analyze my Orca Whirlpool SOL/USDC LP position and tell me whether I should harvest, hold, widen, or shift the range without signing anything.",
+    "should_trigger": true
+  },
+  {
+    "query": "I need a bot that watches Raydium CLMM and Meteora DLMM positions across three wallets and warns before the ranges go inactive.",
+    "should_trigger": true
+  },
+  {
+    "query": "Can you compare fees versus impermanent loss for my Meteora DAMM v2 liquidity and produce a read-only rebalance plan?",
+    "should_trigger": true
+  },
+  {
+    "query": "In Surfpool, discover Orca Whirlpool position NFTs for this wallet over local RPC and normalize the first snapshot if it exists.",
+    "should_trigger": true
+  },
+  {
+    "query": "Show me which of Orca, Raydium CLMM, Raydium CPMM, Meteora DLMM, and Meteora DAMM v2 are supported by the LP position manager skill.",
+    "should_trigger": true
+  },
+  {
+    "query": "Build a daily report for LP health that flags stale price data, out-of-range ticks, inactive bins, and uneconomic compounding.",
+    "should_trigger": true
+  },
+  {
+    "query": "Audit a tight-bin Meteora DLMM strategy that rebalances on volatility spikes and list the rules that should block churn.",
+    "should_trigger": true
+  },
+  {
+    "query": "For a Raydium CPMM LP pool, what fields should an agent normalize before recommending whether to compound or exit?",
+    "should_trigger": true
+  },
+  {
+    "query": "Create a cross-protocol Solana LP monitoring schema for Orca Whirlpools, Raydium positions, and Meteora positions.",
+    "should_trigger": true
+  },
+  {
+    "query": "My LP is close to the upper tick and fee APR looks weak; produce the health report and rebalance guardrails before execution.",
+    "should_trigger": true
+  },
+  {
+    "query": "Use Jupiter to swap 5 SOL into USDC at the best route and tell me the expected price impact.",
+    "should_trigger": false
+  },
+  {
+    "query": "Help me launch a new SPL token with metadata, mint authority settings, and a basic website checklist.",
+    "should_trigger": false
+  },
+  {
+    "query": "Write a Solana transfer script that signs and sends 0.1 SOL from my keypair to another wallet on devnet.",
+    "should_trigger": false
+  },
+  {
+    "query": "Audit this Anchor program for account validation bugs, signer checks, and arithmetic overflows.",
+    "should_trigger": false
+  },
+  {
+    "query": "Set up Surfpool and explain how to fork mainnet locally for a generic integration test.",
+    "should_trigger": false
+  },
+  {
+    "query": "Build an NFT metadata uploader for Metaplex Core assets and pin the collection images.",
+    "should_trigger": false
+  },
+  {
+    "query": "Create a token portfolio tracker that lists wallet balances and historical prices, but does not analyze LP ranges or pools.",
+    "should_trigger": false
+  },
+  {
+    "query": "Integrate Raydium swap quotes into my app so users can trade between two tokens.",
+    "should_trigger": false
+  },
+  {
+    "query": "Index all transactions for a wallet into Postgres and expose an API endpoint for recent activity.",
+    "should_trigger": false
+  },
+  {
+    "query": "Bridge USDC from Ethereum to Solana and show the status of the cross-chain transfer.",
+    "should_trigger": false
+  }
+]

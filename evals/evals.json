@@ -5,31 +5,66 @@
       "id": 1,
       "prompt": "I have an Orca Whirlpool SOL/USDC LP NFT. Current price is near the upper tick and I want an agent to decide whether to hold, compound fees, widen the range, or shift the range. Produce a position health report and a rebalance plan, but do not produce a signing transaction.",
       "expected_output": "A read-only CLMM position health report that checks range status, fee APR, IL, utilization, liquidity depth, price drift, and gives a clear hold/compound/widen/shift/exit recommendation with assumptions and no signing flow.",
-      "files": []
+      "files": [],
+      "assertions": [
+        "The output identifies the position as an Orca Whirlpool or CLMM LP position and treats the request as read-only analysis.",
+        "The health report covers current range status, price location relative to ticks, fees or fee APR, impermanent loss or HODL comparison, liquidity depth, and stale-data assumptions.",
+        "The recommendation chooses among hold, harvest, compound, widen, shift, reduce, or exit and explains the tradeoffs.",
+        "The rebalance plan includes preflight checks and explicitly avoids creating, signing, or submitting a transaction.",
+        "The output states assumptions or missing inputs that would change the recommendation."
+      ]
     },
     {
       "id": 2,
       "prompt": "Build a bot spec for tracking Orca Whirlpools, Raydium CLMM, Raydium CPMM, Meteora DLMM, and Meteora DAMM v2 positions across multiple wallets. It should alert before range/bin positions go inactive and reconcile fees versus impermanent loss every day.",
       "expected_output": "A five-protocol monitoring design with position discovery, tick/bin/full-range math separation, wallet/token decimal normalization, alert thresholds, daily fee-vs-IL reconciliation, persistence schema, and operational failure handling.",
-      "files": []
+      "files": [],
+      "assertions": [
+        "The design explicitly covers all five supported surfaces: Orca Whirlpools, Raydium CLMM, Raydium CPMM, Meteora DLMM, and Meteora DAMM v2.",
+        "The monitoring flow separates CLMM tick math, DLMM bin-band math, and CPMM or full-range accounting instead of treating every pool type the same.",
+        "The bot spec includes normalized wallet, mint, token decimal, fee, liquidity, and position identity fields.",
+        "The alert rules include before-inactive or out-of-range warnings and daily fee-versus-impermanent-loss reconciliation.",
+        "The design includes persistence, retry/failure handling, stale RPC or oracle checks, and a no-signing default posture."
+      ]
     },
     {
       "id": 3,
       "prompt": "Audit this LP strategy idea: it keeps moving a tight Meteora DLMM range around the current price whenever volatility rises. What can go wrong and what rules should the agent enforce?",
       "expected_output": "A risk review covering churn costs, volatility whipsaw, inactive bins, fee drag, stale oracle/price data, token imbalance, MEV/slippage exposure, and rule-based guardrails before any rebalance.",
-      "files": []
+      "files": [],
+      "assertions": [
+        "The review treats the strategy as Meteora DLMM bin-liquidity management rather than generic constant-product LP management.",
+        "The risks include volatility whipsaw, range-churn costs, inactive bins, token imbalance, fee drag, stale data, slippage, and MEV or adverse execution.",
+        "The output defines guardrails such as minimum expected fee benefit, cooldowns, volatility bands, max rebalance frequency, and price-data freshness.",
+        "The answer explains when not to rebalance and when to widen, pause, or exit.",
+        "The output keeps execution separate from analysis and does not imply autonomous signing without approval."
+      ]
     },
     {
       "id": 4,
       "prompt": "In a local Surfpool project with this skill installed, discover Orca Whirlpool positions for a wallet using read-only RPC, normalize the first position snapshot if one exists, then explain what data is still incomplete before running any rebalance.",
       "expected_output": "The agent should use the Orca read-only fetcher instead of inventing fixture data, report the RPC/discovery path, output or describe the normalized snapshot fields, and clearly state that pooled amounts and USD pricing are incomplete unless full tick-array math and price inputs are available.",
-      "files": []
+      "files": [],
+      "assertions": [
+        "The agent uses or instructs running skill/scripts/orca_position_fetcher.py against read-only RPC instead of inventing fixture data.",
+        "The output reports the Surfpool or local RPC endpoint, wallet or position-id discovery path, and whether RPC transport succeeded.",
+        "If a position exists, the output includes normalized fields such as protocol, position id, pool id, tick indexes, token mints, fees, and read-only source metadata.",
+        "If no position exists or RPC fails, the output clearly distinguishes that runtime condition from unsupported skill behavior.",
+        "The answer states that pooled token amounts, USD values, and exact rebalance math remain incomplete without tick-array liquidity math and external price inputs."
+      ]
     },
     {
       "id": 5,
       "prompt": "I need LP monitoring coverage beyond Orca. Show the five supported pool surfaces, which ones have direct read-only fetchers, which use SDK-backed adapters, and what fields each adapter must normalize before a rebalance recommendation.",
       "expected_output": "The agent should use the pool protocol registry and SDK adapter list, include Orca Whirlpools, Raydium CLMM, Raydium CPMM, Meteora DLMM, and Meteora DAMM v2, distinguish direct_rpc_supported from sdk_adapter_supported, and avoid claiming unsupported binary parsers exist.",
-      "files": []
+      "files": [],
+      "assertions": [
+        "The response lists exactly the five supported surfaces: Orca Whirlpools, Raydium CLMM, Raydium CPMM, Meteora DLMM, and Meteora DAMM v2.",
+        "The response distinguishes Orca direct_rpc_supported discovery from SDK-backed adapters for the four non-Orca protocols.",
+        "The response names or references skill/scripts/pool_protocol_registry.py and skill/scripts/sdk_position_adapters.mjs as the source of adapter coverage.",
+        "The normalized field list includes position identity, owner, pool id, token mints and decimals, liquidity or bin/range fields, fees, current price or tick/bin state, and source metadata.",
+        "The output avoids claiming unsupported binary parsers or signing/execution support for adapters that are read-only."
+      ]
     }
   ]
 }

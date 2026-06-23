@@ -33,12 +33,17 @@ REQUIRED_PATHS = [
     "scripts/test_orca_position_fetcher.py",
     "scripts/test_pool_protocol_registry.py",
     "scripts/test_sdk_adapters.py",
+    "scripts/test_eval_workflow.py",
+    "scripts/scaffold_eval_workspace.py",
+    "scripts/aggregate_eval_results.py",
     "commands/analyze-lp-position.md",
     "commands/rebalance-lp-plan.md",
     "commands/monitor-lp-positions.md",
     "agents/clmm-position-manager.md",
     "rules/position-manager-readonly.md",
     "evals/evals.json",
+    "evals/trigger-queries.json",
+    "evals/README.md",
     "examples/orca-position-snapshot.json",
     "examples/meteora-dlmm-snapshot.json",
     "examples/meteora-damm-v2-snapshot.json",
@@ -113,6 +118,37 @@ def check_evals() -> None:
     for item in evals:
         if not item.get("prompt") or not item.get("expected_output"):
             fail("each eval must include prompt and expected_output")
+        assertions = item.get("assertions")
+        if not isinstance(assertions, list) or len(assertions) < 3:
+            fail("each eval must include at least 3 assertions")
+        for assertion in assertions:
+            if not isinstance(assertion, str) or not assertion.strip():
+                fail("eval assertions must be non-empty strings")
+
+
+def check_trigger_queries() -> None:
+    queries = json.loads((ROOT / "evals/trigger-queries.json").read_text())
+    if not isinstance(queries, list) or len(queries) != 20:
+        fail("evals/trigger-queries.json must contain exactly 20 queries")
+    true_count = 0
+    false_count = 0
+    seen: set[str] = set()
+    for item in queries:
+        query = item.get("query") if isinstance(item, dict) else None
+        should_trigger = item.get("should_trigger") if isinstance(item, dict) else None
+        if not isinstance(query, str) or len(query.strip()) < 20:
+            fail("each trigger query must contain a realistic query string")
+        if query in seen:
+            fail("trigger queries must be unique")
+        seen.add(query)
+        if should_trigger is True:
+            true_count += 1
+        elif should_trigger is False:
+            false_count += 1
+        else:
+            fail("each trigger query should_trigger value must be boolean")
+    if true_count != 10 or false_count != 10:
+        fail(f"trigger queries expected 10 positive and 10 negative, got {true_count}/{false_count}")
 
 
 def check_health_script() -> None:
@@ -213,6 +249,7 @@ def main() -> None:
     check_no_placeholders()
     check_internal_reference_paths()
     check_evals()
+    check_trigger_queries()
     check_health_script()
     check_orca_fetcher_cli()
     check_protocol_registry()

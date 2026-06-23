@@ -26,6 +26,8 @@ Existing protocol skills are useful for protocol-specific SDK calls. This skill 
 - `rules/position-manager-readonly.md` - Safety rule for analysis-before-execution
 - `examples/` - Sample snapshots for all five supported LP surfaces
 - `evals/evals.json` - Skill evaluation prompts
+- `evals/trigger-queries.json` - Description-trigger eval queries
+- `evals/README.md` - Eval workflow, workspace, grading, and benchmark instructions
 - `EVAL_REPORT.md` and `evals/live-summary.json` - Live Surfpool-backed eval results
 
 ## Install
@@ -116,15 +118,29 @@ npm install
 npm run sdk:self-test
 python3 scripts/validate_skill.py
 bash -n install.sh
-python3 -m py_compile skill/scripts/position_health.py skill/scripts/orca_position_fetcher.py skill/scripts/pool_protocol_registry.py scripts/validate_skill.py scripts/test_pool_protocol_registry.py scripts/test_sdk_adapters.py
+python3 -m py_compile skill/scripts/position_health.py skill/scripts/orca_position_fetcher.py skill/scripts/pool_protocol_registry.py scripts/validate_skill.py scripts/test_pool_protocol_registry.py scripts/test_sdk_adapters.py scripts/test_eval_workflow.py scripts/scaffold_eval_workspace.py scripts/aggregate_eval_results.py
 python3 scripts/test_orca_position_fetcher.py
 python3 scripts/test_pool_protocol_registry.py
 python3 scripts/test_sdk_adapters.py
+python3 scripts/test_eval_workflow.py
 ```
 
-The validator checks required files, frontmatter, placeholder text, evals, internal references, and expected health verdicts for all examples.
+The validator checks required files, frontmatter, placeholder text, eval assertions, trigger queries, internal references, and expected health verdicts for all examples.
 
 Live evaluation notes are in `EVAL_REPORT.md`. The focused Orca health-report eval selected the skill, verified Surfpool RPC health, and dropped from 106225 to 57687 input tokens after the progressive-loading guidance was tightened.
+
+To scaffold a formal eval iteration:
+
+```bash
+python3 scripts/scaffold_eval_workspace.py \
+  --workspace /private/tmp/position-manager-evals \
+  --iteration 1 \
+  --skill-path skill \
+  --copy-skill-snapshot
+python3 scripts/aggregate_eval_results.py \
+  --iteration-dir /private/tmp/position-manager-evals/iteration-1 \
+  --skill-name solana-position-manager
+```
 
 ## Safety Posture
 
