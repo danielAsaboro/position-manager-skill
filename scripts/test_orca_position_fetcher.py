@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -43,6 +44,7 @@ POSITION_MINT = b58encode(bytes([4]) * 32)
 POOL = b58encode(bytes([5]) * 32)
 TOKEN_A_MINT = b58encode(bytes([6]) * 32)
 TOKEN_B_MINT = b58encode(bytes([7]) * 32)
+USER_AGENTS: list[str] = []
 
 
 def encoded_account(data: bytes, owner: str) -> dict[str, object]:
@@ -101,6 +103,7 @@ class RpcHandler(BaseHTTPRequestHandler):
         return
 
     def do_POST(self) -> None:
+        USER_AGENTS.append(self.headers.get("User-Agent", ""))
         length = int(self.headers["Content-Length"])
         request = json.loads(self.rfile.read(length))
         method = request["method"]
@@ -216,7 +219,39 @@ def test_program_ids_are_valid_pubkeys() -> None:
         assert len(b58decode(program_id)) == 32, program_id
 
 
+def test_fetcher_can_use_curl_transport() -> None:
+    script = ROOT / "skill/scripts/orca_position_fetcher.py"
+    server, url = run_server()
+    USER_AGENTS.clear()
+    try:
+        env = os.environ.copy()
+        env["ORCA_FETCHER_FORCE_CURL"] = "1"
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(script),
+                "--rpc",
+                url,
+                "--owner",
+                OWNER,
+                "--cluster",
+                "localnet",
+            ],
+            check=True,
+            capture_output=True,
+            env=env,
+            text=True,
+        )
+    finally:
+        server.shutdown()
+
+    data = json.loads(result.stdout)
+    assert data["position_count"] == 1
+    assert any(agent.startswith("curl/") for agent in USER_AGENTS), USER_AGENTS
+
+
 if __name__ == "__main__":
     test_fetcher_discovers_owner_position()
     test_program_ids_are_valid_pubkeys()
+    test_fetcher_can_use_curl_transport()
     print("PASS: orca_position_fetcher tests passed")

@@ -12,6 +12,7 @@ import base64
 import json
 import math
 import os
+import subprocess
 import sys
 import time
 import urllib.error
@@ -55,6 +56,18 @@ class RpcClient:
         }
         self._next_id += 1
         body = json.dumps(payload).encode("utf-8")
+        if os.environ.get("ORCA_FETCHER_FORCE_CURL") == "1":
+            data = self._call_with_curl(body)
+        else:
+            try:
+                data = self._call_with_urllib(body)
+            except RpcError:
+                data = self._call_with_curl(body)
+        if data.get("error"):
+            raise RpcError(f"RPC {method} failed: {data['error']}")
+        return data.get("result")
+
+    def _call_with_urllib(self, body: bytes) -> dict[str, Any]:
         request = urllib.request.Request(
             self.endpoint,
             data=body,
@@ -63,12 +76,31 @@ class RpcClient:
         )
         try:
             with urllib.request.urlopen(request, timeout=20) as response:
-                data = json.loads(response.read().decode("utf-8"))
+                return json.loads(response.read().decode("utf-8"))
         except urllib.error.URLError as exc:
             raise RpcError(f"RPC request failed: {exc}") from exc
-        if data.get("error"):
-            raise RpcError(f"RPC {method} failed: {data['error']}")
-        return data.get("result")
+
+    def _call_with_curl(self, body: bytes) -> dict[str, Any]:
+        result = subprocess.run(
+            [
+                "curl",
+                "-sS",
+                "--max-time",
+                "20",
+                "-H",
+                "Content-Type: application/json",
+                "--data-binary",
+                "@-",
+                self.endpoint,
+            ],
+            input=body,
+            capture_output=True,
+            check=False,
+        )
+        if result.returncode != 0:
+            error = result.stderr.decode("utf-8", errors="replace").strip()
+            raise RpcError(f"RPC curl request failed: {error}")
+        return json.loads(result.stdout.decode("utf-8"))
 
     def health(self) -> str | None:
         try:
@@ -233,8 +265,8 @@ def discover_position_accounts(client: RpcClient, owner: str) -> list[RpcAccount
     for token_program in TOKEN_PROGRAM_IDS:
         try:
             token_accounts = client.get_token_accounts_by_owner(owner, token_program)
-        except RpcError:
-            failures.append(token_program)
+        except RpcError as exc:
+            failures.append(f"{token_program}: {exc}")
             continue
         successes += 1
         for account in token_accounts:
@@ -250,7 +282,7 @@ def discover_position_accounts(client: RpcClient, owner: str) -> list[RpcAccount
                     seen_positions.add(position.pubkey)
                     positions.append(position)
     if successes == 0 and failures:
-        raise RpcError("all token-account owner queries failed: " + ", ".join(failures))
+        raise RpcError("all token-account owner queries failed: " + " | ".join(failures))
     return positions
 
 

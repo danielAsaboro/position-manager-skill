@@ -87,5 +87,14 @@
       "rpc_health": "ok",
       "read_only": true
     }
+  },
+  "agent_fetcher_eval": {
+    "name": "with-skill-orca-fetcher-guidance",
+    "skill_selected": true,
+    "input_tokens": 114252,
+    "cached_input_tokens": 93952,
+    "output_tokens": 1564,
+    "previous_input_tokens": 147511,
+    "result": "Agent selected solana-position-manager and attempted orca_position_fetcher.py first. Nested Codex sandbox denied localhost RPC connections, so it reported the transport blocker instead of fabricating a snapshot or reading helper scripts."
   }
 }

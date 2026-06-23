@@ -24,6 +24,8 @@ Surfpool was used as the local RPC target so the eval loop could verify read-onl
 | Negative swap request | Did not pick `solana-position-manager` | 229149 | 210432 | 2347 | Correctly stayed scoped to token swaps |
 | Reduced config, before optimization | Picked `solana-position-manager` | 106225 | 89984 | 1975 | Correct answer, but read helper script before executing it |
 | Reduced config, after optimization | Picked `solana-position-manager` | 57687 | 36992 | 1662 | Correct answer and no longer read helper script before execution |
+| Orca fetcher agent eval, before failure-path guidance | Picked `solana-position-manager` | 147511 | 104064 | 2235 | Ran the fetcher first, but nested Codex sandbox could not connect to local Surfpool RPC |
+| Orca fetcher agent eval, after failure-path guidance | Picked `solana-position-manager` | 114252 | 93952 | 1564 | Ran the fetcher first, reported RPC transport failure, and avoided reading helper scripts |
 
 ## Findings
 
@@ -36,14 +38,18 @@ Surfpool was used as the local RPC target so the eval loop could verify read-onl
   - Raydium CLMM fixture: `in_range`
 - Protocol-backed fetcher passed against a fake JSON-RPC server: the Orca helper discovered a position NFT from owner token accounts, found the Whirlpool position account through a `position_mint` memcmp filter, fetched pool and mint accounts, and emitted a normalized snapshot.
 - Token program regression passed: the fetcher test verifies hard-coded Whirlpool, SPL Token, and Token-2022 program ids decode to 32-byte base58 pubkeys.
+- Agent fetcher routing passed: the agent selected the skill and attempted `orca_position_fetcher.py` before any fixture analysis. The nested Codex sandbox blocked localhost RPC with `Operation not permitted`/connection failures, while the outer live probe still reached Surfpool and returned `ok`.
+- Failure-path efficiency improved: after adding transport-failure guidance, the fetcher eval dropped from 147511 to 114252 input tokens and stopped reading helper scripts after the RPC blocker.
 - Token efficiency improved after the live loop. The focused Orca eval dropped from 106225 to 57687 input tokens after the skill instructions were changed to execute `position_health.py` directly instead of reading the script first.
 
 ## Improvements Made
 
 - Added installed-project command guidance for `.agents/skills/solana-position-manager/scripts/position_health.py`.
 - Added `orca_position_fetcher.py` for dependency-free, read-only Orca Whirlpool account discovery through Solana JSON-RPC.
+- Added a curl transport fallback and clearer RPC error details for environments where Python `urllib` cannot connect to local RPC.
 - Tightened progressive loading guidance so normalized numeric snapshots run the helper before optional report-template loading.
 - Added an explicit instruction not to read the helper script unless execution fails or the user asks to modify it.
+- Added explicit guidance to avoid full helper-script reads after pure sandbox/RPC transport failures.
 
 ## Residual Risk
 

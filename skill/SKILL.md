@@ -27,6 +27,7 @@ Default posture: **analyze first, do not sign**. Produce plans, thresholds, simu
    - data freshness, RPC source, and pool liquidity/volume context
 3. Load the minimum reference context that matches the work:
    - Orca wallet or position-id discovery: run `scripts/orca_position_fetcher.py` first, then inspect the output before loading heavier references.
+   - If the fetcher fails with an RPC transport error such as `Operation not permitted`, connection refused, timeout, or sandbox denial, do not read the whole script. Report the environment blocker, include the command attempted, and keep the recommendation in data-needed mode.
    - Numeric health report with a normalized snapshot: run the script first, then read `references/report-template.md` only if a formal report structure is needed.
    - Health report or rebalance: `references/position-workflow.md`
    - Protocol fields and SDK surfaces: `references/protocols.md`
