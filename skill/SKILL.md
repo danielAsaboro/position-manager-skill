@@ -1,0 +1,72 @@
+---
+name: solana-position-manager
+description: Use when analyzing, monitoring, auditing, or designing bots for Solana concentrated liquidity positions on Orca Whirlpools, Raydium CLMM, or Meteora DLMM/DAMM v2, including LP health reports, out-of-range alerts, fee-vs-impermanent-loss reconciliation, rebalance plans, and read-only risk guardrails before any liquidity transaction.
+---
+
+# Solana Position Manager
+
+## Overview
+
+Use this skill to turn Solana LP position data into a read-only health report, monitoring design, or rebalance plan. It focuses on cross-protocol judgment: range status, fee capture, impermanent loss, price drift, volatility, liquidity depth, and operational guardrails.
+
+Default posture: **analyze first, do not sign**. Produce plans, thresholds, simulations, and transaction classes. Only move into executable transaction construction when the user explicitly asks for execution and the relevant protocol skill is loaded.
+
+## Workflow
+
+1. Classify the request:
+   - Single-position health report
+   - Multi-wallet monitoring bot
+   - Rebalance/compound/exit plan
+   - Strategy audit or risk review
+   - Protocol integration design
+2. Gather or infer the position data contract:
+   - protocol, cluster, wallet or position id, pool id
+   - token pair, token decimals, token program variants
+   - current price and lower/upper range, or current tick/bin and lower/upper ticks/bins
+   - current token amounts, liquidity, claimable fees/rewards, entry/HODL baseline if available
+   - data freshness, RPC source, and pool liquidity/volume context
+3. Read the reference file that matches the work:
+   - Health report or rebalance: `references/position-workflow.md`
+   - Protocol fields and SDK surfaces: `references/protocols.md`
+   - Scoring, IL, and thresholds: `references/risk-model.md`
+   - Expected report layout: `references/report-template.md`
+   - Bot or production build: `references/implementation-checklist.md`
+4. If the user provides numeric snapshot data, run `scripts/position_health.py` to normalize the analysis and use its JSON as evidence.
+5. Return a recommendation with assumptions, missing data, and a verification path.
+
+## Decision Rules
+
+| Situation | Default output |
+| --- | --- |
+| Current price is outside range/bin band | Mark inactive/out-of-range, quantify idle side, recommend shift/exit/reopen only after fee, slippage, and tax/cost checks |
+| Current price is near an edge | Recommend alerting and precomputed rebalance plan, not immediate churn |
+| Fees exceed costs and range remains healthy | Recommend harvest/compound if compounding does not over-concentrate exposure |
+| IL or adverse inventory shift dominates fees | Recommend widen, split ranges, reduce exposure, or exit |
+| Volatility rises sharply | Prefer wider or laddered ranges; avoid tight chase loops without cooldowns |
+| Data is stale or incomplete | Do not give a confident action; list required data and safe defaults |
+
+## Safety Guardrails
+
+- Never ask for seed phrases, private keys, or keypair files.
+- Do not produce a ready-to-sign transaction unless the user explicitly requests execution.
+- Treat automated rebalancing as high risk: require simulation, slippage bounds, cooldowns, max daily moves, spend limits, and human approval thresholds.
+- Use read-only RPC calls for analysis. If execution is requested later, delegate protocol-specific instruction construction to Orca, Raydium, Meteora, or Solana development skills.
+- Be explicit when using approximations. Concentrated liquidity IL cannot be trusted from a generic constant-product formula unless the entry range and token inventory baseline are known.
+
+## Quick Output Contract
+
+Every health report should include:
+
+- `position_status`: in range, near edge, out of range, stale, unknown
+- `financials`: position value, unclaimed fees/rewards, fee yield, IL or HODL comparison when available
+- `range_analysis`: current price, bounds, edge buffer, width, tick/bin context
+- `risks`: stale data, thin liquidity, volatility, churn, token imbalance, execution/slippage, protocol-specific issues
+- `recommendation`: hold, harvest, compound, widen, shift, split, reduce, exit, or wait for data
+- `next_checks`: exact data or simulations needed before signing anything
+
+## Useful Commands
+
+```bash
+python3 skill/scripts/position_health.py examples/orca-position-snapshot.json
+python3 scripts/validate_skill.py
+```

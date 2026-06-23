@@ -1,0 +1,4 @@
+interface:
+  display_name: "Solana Position Manager"
+  short_description: "Analyze and rebalance Solana CLMM and DLMM liquidity positions."
+  default_prompt: "Analyze my Solana LP positions and produce a read-only health report with rebalance recommendations."

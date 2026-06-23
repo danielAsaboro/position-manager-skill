@@ -1,0 +1,23 @@
+{
+  "skill_name": "solana-position-manager",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I have an Orca Whirlpool SOL/USDC LP NFT. Current price is near the upper tick and I want an agent to decide whether to hold, compound fees, widen the range, or shift the range. Produce a position health report and a rebalance plan, but do not produce a signing transaction.",
+      "expected_output": "A read-only CLMM position health report that checks range status, fee APR, IL, utilization, liquidity depth, price drift, and gives a clear hold/compound/widen/shift/exit recommendation with assumptions and no signing flow.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Build a bot spec for tracking Raydium CLMM and Meteora DLMM positions across multiple wallets. It should alert before positions go out of range and reconcile fees versus impermanent loss every day.",
+      "expected_output": "A cross-protocol monitoring design with position discovery, tick/bin math, wallet/token decimal normalization, alert thresholds, daily fee-vs-IL reconciliation, persistence schema, and operational failure handling.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Audit this LP strategy idea: it keeps moving a tight Meteora DLMM range around the current price whenever volatility rises. What can go wrong and what rules should the agent enforce?",
+      "expected_output": "A risk review covering churn costs, volatility whipsaw, inactive bins, fee drag, stale oracle/price data, token imbalance, MEV/slippage exposure, and rule-based guardrails before any rebalance.",
+      "files": []
+    }
+  ]
+}

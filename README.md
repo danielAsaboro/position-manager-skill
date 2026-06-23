@@ -1,0 +1,78 @@
+# Solana Position Manager Skill
+
+Read-only LP position management skill for Solana concentrated liquidity positions across Orca Whirlpools, Raydium CLMM, and Meteora DLMM/DAMM v2.
+
+## Problem
+
+Solana LPs and builders often know how to open a position, but not how to operate it safely afterward. The hard recurring work is deciding whether to hold, harvest, compound, widen, shift, split, reduce, or exit based on range status, fees, IL, volatility, stale data, and execution cost.
+
+Existing protocol skills are useful for protocol-specific SDK calls. This skill sits above them as the cross-protocol position manager: it normalizes position data, produces health reports, designs monitoring bots, and adds guardrails before any rebalance transaction is built.
+
+## What It Includes
+
+- `skill/SKILL.md` - Progressive entry point and routing hub
+- `skill/references/position-workflow.md` - Health report and rebalance workflow
+- `skill/references/protocols.md` - Orca, Raydium CLMM, and Meteora DLMM field map
+- `skill/references/risk-model.md` - Range, fee, IL, and stale-data scoring guidance
+- `skill/references/report-template.md` - Standard report format
+- `skill/references/implementation-checklist.md` - Bot design, storage, tests, and guardrails
+- `skill/scripts/position_health.py` - Dependency-free health scoring script for normalized snapshots
+- `commands/` - Slash-command prompts for analysis, rebalance planning, and monitoring
+- `agents/clmm-position-manager.md` - Specialist agent role
+- `rules/position-manager-readonly.md` - Safety rule for analysis-before-execution
+- `examples/` - Orca, Raydium CLMM, and Meteora DLMM sample snapshots
+- `evals/evals.json` - Skill evaluation prompts
+
+## Install
+
+For Codex-style `.agents` projects:
+
+```bash
+./install.sh --agents
+```
+
+For Claude Code `.claude` projects:
+
+```bash
+./install.sh --claude
+```
+
+For a custom target:
+
+```bash
+./install.sh --path /path/to/project/.agents
+```
+
+The installer copies `skill/` into `skills/solana-position-manager` and copies optional commands, agents, and rules unless `--no-extras` is passed.
+
+## Usage
+
+Ask for tasks like:
+
+- "Analyze this Orca Whirlpool position and tell me whether to hold, compound, or widen."
+- "Design a bot that monitors Raydium CLMM and Meteora DLMM positions across wallets."
+- "Audit this tight-range DLMM strategy and list the guardrails before I automate it."
+
+Run the bundled health script against a normalized snapshot:
+
+```bash
+python3 skill/scripts/position_health.py examples/orca-position-snapshot.json --pretty
+```
+
+## Validation
+
+```bash
+python3 scripts/validate_skill.py
+bash -n install.sh
+python3 -m py_compile skill/scripts/position_health.py scripts/validate_skill.py
+```
+
+The validator checks required files, frontmatter, placeholder text, evals, internal references, and expected health verdicts for all examples.
+
+## Safety Posture
+
+This skill is read-only by default. It should not ask for private keys, produce signing transactions, or enable automated rebalancing without explicit user approval and a separate protocol-specific execution path.
+
+## License
+
+MIT. See `LICENSE`.

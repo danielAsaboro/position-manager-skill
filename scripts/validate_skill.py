@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Validate the solana-position-manager skill package."""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+REQUIRED_PATHS = [
+    "README.md",
+    "SUBMISSION.md",
+    "LICENSE",
+    "install.sh",
+    "skill/SKILL.md",
+    "skill/agents/openai.yaml",
+    "skill/references/position-workflow.md",
+    "skill/references/protocols.md",
+    "skill/references/risk-model.md",
+    "skill/references/report-template.md",
+    "skill/references/implementation-checklist.md",
+    "skill/scripts/position_health.py",
+    "commands/analyze-lp-position.md",
+    "commands/rebalance-lp-plan.md",
+    "commands/monitor-lp-positions.md",
+    "agents/clmm-position-manager.md",
+    "rules/position-manager-readonly.md",
+    "evals/evals.json",
+    "examples/orca-position-snapshot.json",
+    "examples/meteora-dlmm-snapshot.json",
+    "examples/raydium-clmm-snapshot.json",
+]
+
+EXPECTED_STATUSES = {
+    "examples/orca-position-snapshot.json": "near_edge",
+    "examples/meteora-dlmm-snapshot.json": "out_of_range_high",
+    "examples/raydium-clmm-snapshot.json": "in_range",
+}
+
+
+def fail(message: str) -> None:
+    print(f"FAIL: {message}")
+    sys.exit(1)
+
+
+def check_required_paths() -> None:
+    missing = [path for path in REQUIRED_PATHS if not (ROOT / path).exists()]
+    if missing:
+        fail("missing required paths: " + ", ".join(missing))
+
+
+def check_frontmatter() -> None:
+    text = (ROOT / "skill/SKILL.md").read_text()
+    match = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    if not match:
+        fail("skill/SKILL.md missing YAML frontmatter")
+    frontmatter = match.group(1)
+    if "name: solana-position-manager" not in frontmatter:
+        fail("frontmatter name must be solana-position-manager")
+    if "description: Use when" not in frontmatter:
+        fail("frontmatter description must start with Use when")
+    if "TODO" in text or "[TODO" in text:
+        fail("skill/SKILL.md still contains TODO placeholders")
+
+
+def check_no_placeholders() -> None:
+    checked_exts = {".md", ".py", ".json", ".yaml", ".yml", ".sh"}
+    offenders: list[str] = []
+    for path in ROOT.rglob("*"):
+        if ".git" in path.parts or not path.is_file() or path.suffix not in checked_exts:
+            continue
+        if path.relative_to(ROOT) == Path("scripts/validate_skill.py"):
+            continue
+        text = path.read_text(errors="ignore")
+        if "TODO" in text or "[TODO" in text:
+            offenders.append(str(path.relative_to(ROOT)))
+    if offenders:
+        fail("placeholder text remains in: " + ", ".join(offenders))
+
+
+def check_internal_reference_paths() -> None:
+    skill_text = (ROOT / "skill/SKILL.md").read_text()
+    refs = sorted(set(re.findall(r"`(references/[^`]+)`", skill_text)))
+    missing = [ref for ref in refs if not (ROOT / "skill" / ref).exists()]
+    if missing:
+        fail("SKILL.md references missing files: " + ", ".join(missing))
+
+
+def check_evals() -> None:
+    data = json.loads((ROOT / "evals/evals.json").read_text())
+    if data.get("skill_name") != "solana-position-manager":
+        fail("evals/evals.json has wrong skill_name")
+    evals = data.get("evals")
+    if not isinstance(evals, list) or len(evals) < 3:
+        fail("evals/evals.json must contain at least 3 eval prompts")
+    for item in evals:
+        if not item.get("prompt") or not item.get("expected_output"):
+            fail("each eval must include prompt and expected_output")
+
+
+def check_health_script() -> None:
+    script = ROOT / "skill/scripts/position_health.py"
+    for rel_path, expected_status in EXPECTED_STATUSES.items():
+        result = subprocess.run(
+            [sys.executable, str(script), str(ROOT / rel_path)],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        data = json.loads(result.stdout)
+        if data.get("status") != expected_status:
+            fail(f"{rel_path} expected status {expected_status}, got {data.get('status')}")
+        if "recommendation" not in data or "metrics" not in data:
+            fail(f"{rel_path} output missing recommendation or metrics")
+
+
+def main() -> None:
+    check_required_paths()
+    check_frontmatter()
+    check_no_placeholders()
+    check_internal_reference_paths()
+    check_evals()
+    check_health_script()
+    print("PASS: solana-position-manager skill package is valid")
+
+
+if __name__ == "__main__":
+    main()

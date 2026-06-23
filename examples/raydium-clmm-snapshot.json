@@ -1,0 +1,26 @@
+{
+  "protocol": "raydium-clmm",
+  "cluster": "mainnet-beta",
+  "wallet": "ExampleWallet3333333333333333333333333333333",
+  "position_id": "ExampleRaydiumPositionMint111111111111111111",
+  "pool_id": "ExampleRaydiumClmmPool11111111111111111111",
+  "token_a": {
+    "symbol": "mSOL",
+    "decimals": 9,
+    "usd_price": 178.0
+  },
+  "token_b": {
+    "symbol": "SOL",
+    "decimals": 9,
+    "usd_price": 148.0
+  },
+  "current_price": 1.2027,
+  "lower_price": 1.0,
+  "upper_price": 1.42,
+  "pooled_token_a": 2.4,
+  "pooled_token_b": 1.8,
+  "fees_token_a": 0.012,
+  "fees_token_b": 0.016,
+  "hodl_value_usd": 700.0,
+  "snapshot_age_seconds": 35
+}
