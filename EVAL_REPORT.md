@@ -46,6 +46,29 @@ Surfpool was used as the local RPC target so the eval loop could verify read-onl
 - Failure-path efficiency improved: after adding transport-failure guidance, the fetcher eval dropped from 147511 to 114252 input tokens and stopped reading helper scripts after the RPC blocker.
 - Token efficiency improved after the live loop. The focused Orca eval dropped from 106225 to 57687 input tokens after the skill instructions were changed to execute `position_health.mjs` directly instead of reading the script first.
 
+## External Model Eval Summary
+
+The final external model eval pass is recorded in `evals/external-summary.json`.
+
+Output-quality evals covered six realistic prompts: Orca health/rebalance planning, five-protocol monitoring, Meteora DLMM strategy audit, Surfpool Orca read-only discovery, multi-protocol adapter coverage, and structured RPC failure reporting.
+
+| Configuration | Assertions | Pass rate | Mean time | Mean tokens |
+| --- | ---: | ---: | ---: | ---: |
+| With skill | 30/30 | 100% | 103.24s | 189733.5 |
+| Without skill baseline | 28/30 | 93.33% | 82.41s | 96373 |
+
+The two baseline-only failures were source-grounding gaps:
+
+- The baseline did not use or instruct running `skill/scripts/orca_position_fetcher.mjs` for the Surfpool Orca discovery case.
+- The baseline did not name `skill/scripts/pool_protocol_registry.mjs` or `skill/scripts/sdk_position_adapters.mjs` as the source of five-protocol adapter coverage.
+
+Trigger evals passed 20/20:
+
+- Positive trigger rate: 100%
+- Negative false-trigger rate: 0%
+
+The negative set included near-misses for Jupiter swaps, SPL token launches, Anchor audits, generic Surfpool setup, Metaplex NFTs, token portfolio tracking, Raydium swap quotes, wallet indexing, and bridging.
+
 ## Improvements Made
 
 - Added installed-project command guidance for `.agents/skills/solana-position-manager/scripts/position_health.mjs`.

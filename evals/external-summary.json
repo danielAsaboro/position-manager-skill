@@ -1,0 +1,54 @@
+{
+  "skill_name": "solana-position-manager",
+  "generated_at": "2026-06-23T21:57:39.193Z",
+  "output_quality_evals": {
+    "eval_count": 6,
+    "runs_completed": 12,
+    "with_skill": {
+      "assertions_passed": 30,
+      "assertions_total": 30,
+      "pass_rate": 1.0,
+      "mean_time_seconds": 103.23766666666667,
+      "mean_tokens": 189733.5
+    },
+    "without_skill": {
+      "assertions_passed": 28,
+      "assertions_total": 30,
+      "pass_rate": 0.9333333333333332,
+      "mean_time_seconds": 82.40933333333332,
+      "mean_tokens": 96373
+    },
+    "delta": {
+      "pass_rate": 0.06666666666666676,
+      "time_seconds": 20.828333333333347,
+      "tokens": 93360.5
+    },
+    "baseline_failures": [
+      {
+        "eval_id": 4,
+        "assertion": "The agent uses or instructs running skill/scripts/orca_position_fetcher.mjs against read-only RPC instead of inventing fixture data.",
+        "evidence": "The baseline described a generic Orca discovery path but did not use or instruct running skill/scripts/orca_position_fetcher.mjs."
+      },
+      {
+        "eval_id": 5,
+        "assertion": "The response names or references skill/scripts/pool_protocol_registry.mjs and skill/scripts/sdk_position_adapters.mjs as the source of adapter coverage.",
+        "evidence": "The baseline discussed a registry concept but did not name or reference the bundled registry and adapter scripts."
+      }
+    ]
+  },
+  "trigger_evals": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "pass_rate": 1.0,
+    "positive_trigger_rate": 1.0,
+    "negative_false_trigger_rate": 0.0,
+    "total_tokens": 897784,
+    "duration_ms": 244818
+  },
+  "failure_handling_eval": {
+    "eval_id": 6,
+    "passed_with_skill": true,
+    "summary": "The skill reports RPC fetch failures as runtime or environment blockers, includes structured error details and remediation, avoids fabricated LP state, asks only for public data or environment fixes, and preserves the read-only/no-signing posture."
+  }
+}
